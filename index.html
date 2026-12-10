@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledwall Pro Tools – Calcoli & Schede Tecniche</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f1015">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <style>
+        :root {
+            --bg: #0f1015; --panel: #1b1d26; --accent: #00ff88; --accent-blue: #00bfff;
+            --accent-warn: #ffaa00; --accent-purple: #c56cf0; --accent-safe: #ff4757;
+            --text: #ffffff; --text-dim: #8e92a4; --border: #2d3142;
+            --brand: #12a8e6;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+        main { padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .page { width: 100%; max-width: 1300px; display: none; }
+        .page.active { display: block; }
+
+        /* ---------- TOP BAR ---------- */
+        .topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: rgba(15,16,21,0.95); border-bottom: 1px solid var(--border); backdrop-filter: blur(6px); flex-wrap: wrap; }
+        .topbar img { height: 34px; cursor: pointer; }
+        .topbar .brand { font-weight: bold; color: var(--accent); letter-spacing: 1px; font-size: 13px; text-transform: uppercase; }
+        .topbar nav { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+        .topbar nav button { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; }
+        .topbar nav button.on { border-color: var(--accent); color: var(--accent); background: rgba(0,255,136,0.08); }
+
+        h1 { color: var(--accent); margin: 0 0 5px; text-transform: uppercase; letter-spacing: 1px; font-size: 22px; text-align: center; }
+        h3 { margin-top: 0; font-size: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        p.subtitle { color: var(--text-dim); margin-top: 0; margin-bottom: 20px; font-size: 13px; text-align: center; }
+        .container { display: grid; grid-template-columns: 450px 1fr; gap: 20px; width: 100%; }
+        .card { background: var(--panel); padding: 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,0.5); margin-bottom: 20px; }
+        .control-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; color: var(--accent-blue); }
+        label span { color: var(--text-dim); font-weight: normal; font-size: 11px; }
+        .input-row { display: flex; align-items: center; gap: 10px; }
+        input[type="range"] { flex-grow: 1; accent-color: var(--accent); cursor: pointer; min-width: 0; }
+        input[type="number"], input[type="text"], input[type="date"], select, textarea { padding: 6px; border-radius: 6px; border: 1px solid var(--accent-blue); background: #0a0b0e; color: #fff; font-weight: bold; font-size: 14px; font-family: inherit; }
+        input[type="number"] { width: 80px; text-align: center; }
+        input[type="text"], input[type="date"], textarea { width: 100%; font-weight: normal; }
+        textarea { min-height: 70px; resize: vertical; }
+        select { width: 100%; cursor: pointer; padding: 8px; border-color: var(--accent); color: var(--accent); }
+        .seg { display: flex; gap: 6px; }
+        .seg button { flex: 1; padding: 9px 6px; border-radius: 6px; border: 1px solid var(--border); background: #0a0b0e; color: var(--text-dim); font-weight: bold; font-size: 12px; cursor: pointer; }
+        .seg button.on { border-color: var(--accent); color: var(--accent); background: rgba(0,255,136,0.08); }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid2 input[type="number"] { width: 100%; }
+        .info-box { background: rgba(0,191,255,0.08); border-left: 3px solid var(--accent-blue); padding: 8px 12px; font-size: 13px; margin-bottom: 15px; border-radius: 0 6px 6px 0; }
+        .safe-box { background: rgba(255,71,87,0.1); border-left: 3px solid var(--accent-safe); padding: 8px 12px; font-size: 12px; margin-bottom: 15px; border-radius: 0 6px 6px 0; color: #ffbcbc; }
+        .warn-box { background: rgba(255,170,0,0.1); border-left: 3px solid var(--accent-warn); padding: 8px 12px; font-size: 12px; margin: 10px 0 0; border-radius: 0 6px 6px 0; color: #ffd98a; }
+        .warn-box div + div { margin-top: 5px; }
+        .badge-mode { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-bottom: 15px; background: #252836; color: var(--accent); border: 1px solid var(--accent); }
+        .check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); font-weight: normal; cursor: pointer; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12px; }
+        th { color: var(--text-dim); font-weight: normal; }
+        th strong { color: #fff; font-size: 13px; display: block; }
+        tr.sec td { color: var(--accent-blue); font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; padding-top: 14px; }
+        td.val { text-align: right; font-weight: bold; font-size: 14px; color: var(--accent); }
+        .val-sub { font-size: 11px; color: var(--text-dim); display: block; font-weight: normal; }
+        .mini-btn { margin-left: 6px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--accent-blue); background: transparent; color: var(--accent-blue); cursor: pointer; }
+        .link-btn { background: none; border: none; color: var(--accent-blue); text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0; }
+        .canvas-col { display: flex; flex-direction: column; gap: 20px; }
+        .canvas-container { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #08090c; border-radius: 10px; border: 1px solid var(--border); padding: 16px; }
+        .canvas-title { align-self: flex-start; font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        canvas, .svg-box svg { max-width: 100%; height: auto; }
+        .svg-box { width: 100%; }
+        .legend { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-top: 10px; font-size: 11px; color: var(--text-dim); }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .box-color { width: 12px; height: 12px; border-radius: 2px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .btn { flex: 1; min-width: 130px; padding: 12px 10px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-email { background: #00bfff; color: #000; }
+        .btn-export { background: #ffaa00; color: #000; }
+        .btn-sheet { background: #00ff88; color: #000; }
+        .btn-ghost { background: #252836; color: #fff; border: 1px solid var(--border); }
+        .btn span { font-size: 10px; font-weight: normal; opacity: 0.8; margin-top: 2px; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #00ff88; color: #000; padding: 12px 24px; border-radius: 6px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: none; z-index: 1000; }
+        .hidden { display: none !important; }
+
+        /* ---------- HOME ---------- */
+        .hero { text-align: center; padding: 30px 10px 10px; }
+        .hero img { width: 260px; max-width: 70%; }
+        .hero h1 { font-size: 26px; margin-top: 10px; }
+        .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 20px; }
+        .home-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px; cursor: pointer; transition: all .2s; }
+        .home-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .home-card .ico { font-size: 30px; }
+        .home-card h2 { font-size: 16px; color: var(--accent); margin: 10px 0 6px; }
+        .home-card p { font-size: 13px; color: var(--text-dim); margin: 0; line-height: 1.45; }
+        .param-strip { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 12px; color: var(--text-dim); }
+        .param-strip span { background: #1b1d26; border: 1px solid var(--border); padding: 6px 10px; border-radius: 20px; }
+        .param-strip b { color: #fff; }
+
+        /* ---------- MULTI ---------- */
+        .face-card { background: #14161e; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+        .face-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+        .face-head input[type=text] { font-weight: bold; color: var(--accent); }
+        .btn-remove { background: rgba(255,71,87,0.12); color: #ff6b78; border: 1px solid rgba(255,71,87,0.4); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; white-space: nowrap; }
+        .face-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .face-grid label { font-size: 11px; margin-bottom: 2px; }
+        .face-grid input[type=number], .face-grid select { width: 100%; font-size: 13px; padding: 5px; }
+        .face-stats { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-dim); }
+        .face-stats b { color: #fff; }
+        .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+        .presets button { background: #0a0b0e; border: 1px solid var(--border); color: #cfd3e0; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .presets button:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        .sum-item { background: #14161e; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+        .sum-item span { display: block; font-size: 11px; color: var(--text-dim); }
+        .sum-item strong { font-size: 17px; }
+        .final-box { margin-top: 14px; padding: 14px; border-radius: 8px; border: 1px solid var(--accent-blue); background: rgba(0,191,255,0.08); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .final-box .big { font-size: 26px; font-weight: bold; color: var(--accent-blue); }
+
+        /* ---------- MODAL ---------- */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; padding: 20px; overflow: auto; }
+        .modal-content { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; max-width: 700px; margin: 30px auto; padding: 22px; position: relative; }
+        .modal-content textarea { min-height: 330px; font-family: monospace; font-size: 12px; }
+        .close-modal { position: absolute; right: 16px; top: 12px; font-size: 24px; cursor: pointer; color: var(--text-dim); }
+
+        /* ---------- SETTINGS ---------- */
+        .set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .set-row small { display: block; color: var(--text-dim); font-size: 11px; }
+        .set-row input { width: 90px; }
+
+        /* ---------- SCHEDA TECNICA ---------- */
+        .sheet-layout { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+        .sheet-preview { overflow-x: auto; background: #3a3d48; border-radius: 10px; padding: 20px; }
+        .sp { width: 210mm; min-height: 297mm; background: #fff; color: #222; margin: 0 auto 20px; padding: 16mm 16mm 12mm; position: relative; box-shadow: 0 6px 24px rgba(0,0,0,0.5); font-family: Helvetica, Arial, sans-serif; font-size: 10.5pt; line-height: 1.4; overflow: hidden; }
+        .sp .logo-c { display: block; margin: 0 auto 8mm; width: 48mm; }
+        .sp h2 { text-align: center; font-size: 13pt; margin: 4mm 0 2mm; color: #111; }
+        .sp h4 { font-size: 10pt; margin: 7mm 0 3mm; color: #111; text-transform: uppercase; }
+        .sp .sub { text-align: center; color: var(--brand); text-decoration: underline; font-weight: bold; margin-bottom: 9mm; }
+        .sp .imp { color: #d92b2b; font-weight: bold; margin: 5mm 0 2mm; }
+        .sp ul { margin: 0; padding-left: 6mm; }
+        .sp li { margin-bottom: 1.5mm; }
+        .sp .fill { display: inline-block; min-width: 26mm; border-bottom: 1px dotted #777; font-weight: bold; text-align: center; padding: 0 2mm; }
+        .sp .cb { display: inline-block; width: 3.4mm; height: 3.4mm; border: 1px solid #333; margin-right: 2mm; vertical-align: -0.5mm; text-align: center; line-height: 3mm; font-size: 8pt; font-weight: bold; }
+        .sp .ref { border: 1px solid #ddd; border-radius: 2mm; padding: 2mm 3mm; font-size: 9pt; color: #444; margin-bottom: 5mm; }
+        .sp .pagenum { position: absolute; bottom: 8mm; left: 0; right: 0; text-align: center; font-size: 9pt; color: #555; }
+        .sp.framed .frame { position: absolute; inset: 9mm 9mm 12mm 9mm; border: 0.6mm solid var(--brand); border-radius: 1mm; }
+        .sp.framed .dots { position: absolute; right: 8mm; bottom: 9mm; display: flex; gap: 1.6mm; }
+        .sp.framed .dots i { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--brand); display: block; }
+        .sp .inner { position: relative; }
+        .sp .logo-l { width: 42mm; }
+        .sp .pill { background: var(--brand); color: #fff; border-radius: 2mm; padding: 1.6mm 3mm; font-weight: bold; font-size: 9.5pt; margin: 4mm 0 2.5mm; }
+        .sp .kv { display: flex; justify-content: space-between; gap: 4mm; font-size: 9.5pt; padding: 0.8mm 1mm; border-bottom: 1px dotted #ccc; }
+        .sp .kv b { white-space: nowrap; }
+        .sp .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; }
+        .sp .p2grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 6mm; margin-top: 4mm; }
+        .sp table.t { border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 2mm; }
+        .sp table.t th, .sp table.t td { border: 1px solid #ccc; padding: 1.4mm 2mm; color: #222; font-size: 9pt; }
+        .sp table.t th { background: #eef7fc; font-weight: bold; }
+        .sp table.t td.n { text-align: right; }
+        .sp .photo-title { text-align: center; color: var(--brand); font-weight: bold; margin: 6mm 0 4mm; }
+        .sp .photos { display: flex; flex-direction: column; align-items: center; gap: 6mm; }
+        .sp .photos img { max-width: 140mm; max-height: 105mm; object-fit: contain; }
+        .sp .foot-logo { position: absolute; left: 14mm; bottom: 10mm; width: 26mm; }
+        .sp .big-cap { font-size: 12pt; font-weight: bold; margin: 6mm 0 4mm; }
+        .sp svg { width: 100%; height: auto; display: block; }
+
+        @media (max-width: 1050px) { .sheet-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 950px) { .container { grid-template-columns: 1fr; } main { padding: 12px; } .face-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        @page { size: A4; margin: 0; }
+        @media print {
+            body { background: #fff; }
+            body > *:not(main) { display: none !important; }
+            main { padding: 0; display: block; }
+            .page { display: none !important; }
+            #page-scheda { display: block !important; max-width: none; }
+            #page-scheda > *:not(.sheet-layout) { display: none !important; }
+            .sheet-layout { display: block; }
+            .sheet-layout > *:not(.sheet-preview) { display: none !important; }
+            .sheet-preview { background: none; padding: 0; overflow: visible; }
+            .sp { margin: 0; box-shadow: none; page-break-after: always; break-after: page; height: 297mm; }
+            .sp:last-child { page-break-after: auto; break-after: auto; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <img src="img/logo-white.png" alt="logo" onclick="go('home')" onerror="this.style.display='none'">
+    <span class="brand">Ledwall Pro Tools</span>
+    <nav id="nav">
+        <button data-go="home">🏠 Home</button>
+        <button data-go="curvo">◜◝ Dritto / Curvo / Cerchio</button>
+        <button data-go="multi">⬚ Multi-faccia & Appendimento</button>
+        <button data-go="scheda">📄 Scheda tecnica</button>
+        <button data-go="settings">⚖️ Parametri</button>
+    </nav>
+</header>
+
+<div id="toast" class="toast">✅ Testo copiato negli appunti!</div>
+
+<main>
+<!-- ======================================================= HOME -->
+<section class="page" id="page-home">
+    <div class="hero">
+        <img src="img/logo-white.png" alt="" onerror="this.style.display='none'">
+        <h1>Calcoli Ledwall & Schede Tecniche</h1>
+        <p class="subtitle">Un solo strumento per geometria, pesi in appendimento, energia elettrica e indicazioni tecniche da inviare ai clienti.</p>
+    </div>
+    <div class="home-grid">
+        <div class="home-card" onclick="go('curvo')">
+            <div class="ico">◜◝</div>
+            <h2>Ledwall dritto, curvo o a cerchio</h2>
+            <p>Classico o flessibile, concavo/convesso o 360°. Corda, raggio, profondità vano con safe area, quote in altezza a terra, su base o appeso.</p>
+        </div>
+        <div class="home-card" onclick="go('multi')">
+            <div class="ico">⬚</div>
+            <h2>Multi-faccia & pesi in appendimento</h2>
+            <p>Più ledwall o facce: affiancati, angolari (L, U), ad anello attorno a un'americana, orizzontali a soffitto. Staffe, cavi, peso e portata +20%.</p>
+        </div>
+        <div class="home-card" onclick="go('scheda')">
+            <div class="ico">📄</div>
+            <h2>Scheda tecnica cliente</h2>
+            <p>Genera le "Indicazioni tecniche ledwall" (energia, struttura, foro incasso, portata o calcolo appendimento) pronte da salvare in PDF.</p>
+        </div>
+        <div class="home-card" onclick="go('settings')">
+            <div class="ico">⚖️</div>
+            <h2>Parametri</h2>
+            <p>Peso kg/m², staffe, cavi, margine di sicurezza, consumo W/m², prese, profondità minima e tolleranze del foro. Valgono per tutti i calcoli.</p>
+        </div>
+    </div>
+    <div class="param-strip" id="param-strip"></div>
+</section>
+
+<!-- ======================================================= CURVO -->
+<section class="page" id="page-curvo">
+    <h1>Ledwall Dritto / Curvo / Cerchio</h1>
+    <p class="subtitle">Classico / Flessibile · Arco / Cerchio · Terra / Base / Appeso · Safe Area (+10 cm) · Angolo 0° = ledwall dritto</p>
+
+    <div class="container">
+        <div>
+            <div class="card">
+                <h3 style="color:var(--accent);">🧩 1. Tipo di Ledwall / <span>Panel Type</span></h3>
+                <div class="control-group">
+                    <label>Tecnologia / <span>Technology</span></label>
+                    <div class="seg" id="seg-type">
+                        <button data-v="classico" class="on">▦ CLASSICO<br><span style="font-weight:normal;font-size:10px;">cabinet rigidi + snodi</span></button>
+                        <button data-v="flessibile">〰 FLESSIBILE<br><span style="font-weight:normal;font-size:10px;">curva continua</span></button>
+                    </div>
+                    <input type="hidden" id="panel-type" value="classico">
+                </div>
+                <div class="control-group">
+                    <label>Forma / <span>Shape</span></label>
+                    <div class="seg" id="seg-shape">
+                        <button data-v="arco" class="on">◜◝ DRITTO / ARCO</button>
+                        <button data-v="cerchio">◯ CERCHIO 360°</button>
+                    </div>
+                    <input type="hidden" id="shape" value="arco">
+                </div>
+                <div class="control-group">
+                    <label>🔄 Orientamento / <span>Curve Direction</span></label>
+                    <select id="curve-mode">
+                        <option value="concavo">CONCAVO (Curva verso l'interno / Inward Curve)</option>
+                        <option value="convesso">CONVESSO (Curva verso l'esterno / Outward Curve)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Formato modulo / <span>Module preset</span></label>
+                    <select id="preset"></select>
+                </div>
+                <div class="grid2">
+                    <div class="control-group">
+                        <label>Larghezza modulo <span>(cm)</span></label>
+                        <input type="number" id="w-val" value="50" step="0.5" min="1">
+                    </div>
+                    <div class="control-group">
+                        <label>Altezza modulo <span>(cm)</span></label>
+                        <input type="number" id="h-val" value="50" step="0.5" min="1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Moduli orizzontali (colonne) / <span>Columns</span></label>
+                    <div class="input-row">
+                        <input type="range" id="n-slider" min="1" max="100" step="1" value="5">
+                        <input type="number" id="n-val" value="5" min="1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Moduli verticali (file) / <span>Rows</span></label>
+                    <div class="input-row">
+                        <input type="range" id="m-slider" min="1" max="40" step="1" value="3">
+                        <input type="number" id="m-val" value="3" min="1">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label style="color:var(--accent-purple);">Spessore cabinet / struttura / <span>Thickness (cm)</span></label>
+                    <div class="input-row">
+                        <input type="range" id="t-slider" min="0" max="20" step="0.5" value="8.5">
+                        <input type="number" id="t-val" value="8.5" step="0.5">
+                    </div>
+                </div>
+                <div class="grid2">
+                    <div class="control-group" id="grp-maxa">
+                        <label style="color:var(--accent-warn);">Snodo max cabinet <span>(°)</span></label>
+                        <input type="number" id="maxa-val" value="10" step="0.5" min="0">
+                    </div>
+                    <div class="control-group hidden" id="grp-minr">
+                        <label style="color:var(--accent-warn);">Raggio min. modulo <span>(m)</span></label>
+                        <input type="number" id="minr-val" value="0.5" step="0.05" min="0">
+                    </div>
+                    <div class="control-group">
+                        <label>Peso <span>(da Parametri)</span></label>
+                        <div style="font-size:13px;padding-top:6px;"><b id="kg-show">35</b> kg/m² · <button class="link-btn" onclick="go('settings')">modifica</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="color:var(--accent);">📐 2. Curvatura / <span>Curvature</span></h3>
+                <div id="mode-badge" class="badge-mode">⚙️ Modalità: Calcolo da Angolo / Angle Mode</div>
+                <div class="safe-box">🛡️ <strong>Safe Area Fissa (+10 cm):</strong> spazio vuoto misurato dal punto metallico posteriore più profondo / <em>Measured from deepest chassis edge</em>.</div>
+                <div class="info-box">Sviluppo arco (L) / <span>Arc Length</span>: <strong id="l-text" style="color:#fff; font-size:14px;">250 cm</strong></div>
+                <div class="control-group" id="grp-angle">
+                    <label style="color:var(--accent);" id="a-label">1. Angolo Snodo / <span>Joint Angle (°)</span></label>
+                    <div class="input-row">
+                        <input type="range" id="a-slider" min="0" max="25" step="0.5" value="0">
+                        <input type="number" id="a-val" value="0" step="0.5">
+                    </div>
+                </div>
+                <div class="control-group" id="grp-chord">
+                    <label style="color:var(--accent-warn);">2. OPPURE Corda di Base / <span>OR Front Chord (cm)</span></label>
+                    <div class="input-row">
+                        <input type="range" id="c-slider" min="10" max="250" step="0.5" value="250">
+                        <input type="number" id="c-val" value="250" step="0.5">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label style="color:var(--accent-blue);" id="r-label">3. OPPURE Raggio Architettonico / <span>OR Radius (m)</span></label>
+                    <div class="input-row">
+                        <input type="range" id="r-slider" min="0.3" max="50" step="0.05" value="50">
+                        <input type="number" id="r-val" value="" step="0.05">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="color:var(--accent);">🏗️ 3. Montaggio / <span>Mounting</span></h3>
+                <div class="control-group">
+                    <div class="seg" id="seg-mount">
+                        <button data-v="terra">⬇ A TERRA</button>
+                        <button data-v="rialzata" class="on">▭ BASE RIALZATA</button>
+                        <button data-v="appeso">⬆ APPESO</button>
+                    </div>
+                    <input type="hidden" id="mount" value="rialzata">
+                </div>
+                <div class="control-group" id="grp-baseh">
+                    <label id="baseh-label">Altezza base / pedana <span>(cm)</span></label>
+                    <div class="input-row">
+                        <input type="range" id="baseh-slider" min="0" max="200" step="1" value="50">
+                        <input type="number" id="baseh-val" value="50" step="1">
+                    </div>
+                </div>
+                <div id="grp-hang" class="hidden">
+                    <div class="control-group">
+                        <label>Altezza bordo inferiore da terra / <span>Bottom clearance (cm)</span></label>
+                        <div class="input-row">
+                            <input type="range" id="hangh-slider" min="0" max="800" step="5" value="250">
+                            <input type="number" id="hangh-val" value="250" step="5">
+                        </div>
+                    </div>
+                    <div class="grid2">
+                        <div class="control-group">
+                            <label>Altezza staffe/flybar <span>(cm)</span></label>
+                            <input type="number" id="barh-val" value="10" step="1" min="0">
+                        </div>
+                        <div class="control-group">
+                            <label>Punti appendimento <span>(0 = auto)</span></label>
+                            <input type="number" id="pts-val" value="0" step="1" min="0">
+                        </div>
+                    </div>
+                </div>
+                <label class="check" id="grp-wood"><input type="checkbox" id="wood" checked> Richiedi struttura in legno per l'ancoraggio (nel testo email)</label>
+            </div>
+
+            <div class="card">
+                <h3 style="color:var(--accent-blue);">📊 Risultati / Specs</h3>
+                <table id="res-table"></table>
+                <div id="warnings" class="warn-box hidden"></div>
+                <div class="btn-group">
+                    <button class="btn btn-email" onclick="generateEmailText()">📨 Copia Email<span>Project Summary</span></button>
+                    <button class="btn btn-export" onclick="exportCanvasPNG()">📸 Disegno<span>Download PNG</span></button>
+                    <button class="btn btn-sheet" onclick="openSheet('curvo')">📄 Scheda tecnica<span>PDF cliente</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-col">
+            <div class="canvas-container">
+                <div class="canvas-title">Pianta / Top view</div>
+                <canvas id="canvas" width="700" height="500"></canvas>
+                <div class="legend">
+                    <div class="legend-item"><div class="box-color" style="background:#ff4444;"></div> Corda / Diametro</div>
+                    <div class="legend-item"><div class="box-color" style="background:#00ff88;"></div> Linea LED (Front)</div>
+                    <div class="legend-item"><div class="box-color" style="background:#232733; border:1px solid #383e52;"></div> Cabinet (<span id="leg-t">8.5</span> cm)</div>
+                    <div class="legend-item"><div class="box-color" style="border:1px dashed #ff4757;"></div> Retro metallo / Safe area</div>
+                    <div class="legend-item"><div class="box-color" style="border:1px dashed #ffaa00;"></div> Ingombro vano</div>
+                </div>
+            </div>
+            <div class="canvas-container">
+                <div class="canvas-title">Prospetto frontale / Front elevation</div>
+                <canvas id="canvas-elev" width="700" height="380"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================= MULTI -->
+<section class="page" id="page-multi">
+    <h1>Multi-faccia & Pesi in Appendimento</h1>
+    <p class="subtitle">Ledwall affiancati, angolari, ad anello o orizzontali · staffe, cavi, peso complessivo e portata richiesta</p>
+    <div class="container">
+        <div>
+            <div class="card">
+                <h3 style="color:var(--accent);">⚡ Configurazioni rapide</h3>
+                <div class="presets">
+                    <button onclick="multiPreset('dritto')">▭ Dritto</button>
+                    <button onclick="multiPreset('L')">⌐ Angolare L</button>
+                    <button onclick="multiPreset('U')">⊓ U (3 facce)</button>
+                    <button onclick="multiPreset('anello')">▢ Anello 4 facce</button>
+                    <button onclick="multiPreset('fascia')">▬ Fascia orizzontale</button>
+                    <button onclick="multiPreset('soffitto')">⬓ Soffitto LED</button>
+                </div>
+                <div class="control-group">
+                    <label>Formato modulo / <span>Module</span></label>
+                    <select id="mp-preset"></select>
+                </div>
+                <div class="info-box" style="margin-bottom:0;">L'<b>angolo</b> è la rotazione rispetto alla faccia precedente (0° = in linea, 90° = spigolo). <b>Orizzontale</b> = ledwall steso in piano (soffitto/pavimento): l'altezza diventa la profondità.</div>
+            </div>
+            <div id="faces"></div>
+            <div class="btn-group" style="margin-top:0;margin-bottom:20px;">
+                <button class="btn btn-ghost" onclick="addFace()">+ Aggiungi faccia / ledwall</button>
+            </div>
+        </div>
+
+        <div class="canvas-col">
+            <div class="card" style="margin-bottom:0;">
+                <h3 style="color:var(--accent-blue);">📊 Riepilogo & Portata</h3>
+                <div class="sum-grid" id="multi-sum"></div>
+                <div class="final-box">
+                    <div><div style="font-size:12px;color:var(--text-dim);">CAPACITÀ DI PORTATA RICHIESTA (APPESO, +<span id="mg-show">20</span>%)</div>
+                    <div style="font-size:11px;color:#6b7186;">Pannelli, staffe e cavi. Esclusi truss, motori, telai e accessori.</div></div>
+                    <div class="big" id="multi-cap">0 kg</div>
+                </div>
+                <div id="multi-warn" class="warn-box hidden"></div>
+                <div class="btn-group">
+                    <button class="btn btn-email" onclick="openMultiEmail()">✉️ Report email<span>IT / EN</span></button>
+                    <button class="btn btn-sheet" onclick="openSheet('multi')">📄 Scheda tecnica<span>PDF cliente</span></button>
+                </div>
+            </div>
+            <div class="canvas-container">
+                <div class="canvas-title">Pianta / Top view</div>
+                <div class="svg-box" id="multi-plan"></div>
+            </div>
+            <div class="canvas-container">
+                <div class="canvas-title">Prospetto sviluppato / Developed elevation</div>
+                <div class="svg-box" id="multi-elev"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================= SCHEDA -->
+<section class="page" id="page-scheda">
+    <h1>Scheda Tecnica Cliente</h1>
+    <p class="subtitle">Indicazioni tecniche ledwall · energia elettrica e indicazioni strutturali · Stampa → "Salva come PDF"</p>
+    <div class="sheet-layout">
+        <div>
+            <div class="card">
+                <h3 style="color:var(--accent);">1. Origine dati</h3>
+                <div class="seg" id="seg-src">
+                    <button data-v="curvo" class="on">◜◝ Dritto/Curvo</button>
+                    <button data-v="multi">⬚ Multi-faccia</button>
+                </div>
+                <input type="hidden" id="sh-src" value="curvo">
+                <div id="sh-src-info" class="info-box" style="margin-top:12px;margin-bottom:0;"></div>
+            </div>
+            <div class="card">
+                <h3 style="color:var(--accent);">2. Riferimenti <span>(facoltativi)</span></h3>
+                <div class="control-group"><label>Cliente</label><input type="text" id="sh-cliente"></div>
+                <div class="control-group"><label>Fiera / Evento</label><input type="text" id="sh-evento"></div>
+                <div class="grid2">
+                    <div class="control-group"><label>Padiglione / Stand</label><input type="text" id="sh-stand"></div>
+                    <div class="control-group"><label>Data</label><input type="date" id="sh-data"></div>
+                </div>
+            </div>
+            <div class="card">
+                <h3 style="color:var(--accent);">3. Contenuto</h3>
+                <div class="control-group">
+                    <label>Indicazioni strutturali (a terra / base)</label>
+                    <select id="sh-struct">
+                        <option value="necessaria">È necessario predisporre una struttura (base + spalle)</option>
+                        <option value="nessuna">Non è necessaria alcuna predisposizione</option>
+                    </select>
+                </div>
+                <label class="check"><input type="checkbox" id="sh-photos" checked> Allega pagine foto (base di appoggio, spalle laterali)</label>
+                <label class="check"><input type="checkbox" id="sh-curve" checked> Mostra dati di curvatura (raggio, corda, profondità)</label>
+                <div class="grid2">
+                    <div class="control-group"><label>Prese 16 A <span>(vuoto = auto)</span></label><input type="number" id="sh-n16" min="0" step="1" placeholder="auto"></div>
+                    <div class="control-group"><label>Prese 32 A <span>(vuoto = auto)</span></label><input type="number" id="sh-n32" min="0" step="1" placeholder="auto"></div>
+                </div>
+                <div class="control-group"><label>Note aggiuntive</label><textarea id="sh-note" placeholder="Es. accesso al retro garantito da porta tecnica lato destro…"></textarea></div>
+                <div class="btn-group">
+                    <button class="btn btn-sheet" onclick="window.print()">🖨️ Stampa / Salva PDF<span>A4</span></button>
+                </div>
+                <p style="font-size:11px;color:var(--text-dim);margin:10px 0 0;">Nella finestra di stampa scegli "Salva come PDF", formato A4, margini "Nessuno" e attiva "Grafica di sfondo".</p>
+            </div>
+        </div>
+        <div class="sheet-preview" id="sheet"></div>
+    </div>
+</section>
+
+<!-- ======================================================= PARAMETRI -->
+<section class="page" id="page-settings">
+    <h1>Parametri di calcolo</h1>
+    <p class="subtitle">Valori usati da tutti gli strumenti e dalle schede tecniche · salvati su questo dispositivo</p>
+    <div class="set-grid" id="settings-grid"></div>
+    <div class="btn-group" style="max-width:400px;">
+        <button class="btn btn-ghost" onclick="resetSettings()">↺ Ripristina valori standard</button>
+    </div>
+</section>
+</main>
+
+<!-- Modal email multi -->
+<div id="email-modal" class="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h3 style="color:var(--accent-blue);">✉️ Report pesi in appendimento</h3>
+        <div class="seg" id="seg-lang" style="max-width:220px;margin-bottom:12px;">
+            <button data-v="it" class="on">IT</button><button data-v="en">EN</button>
+        </div>
+        <input type="hidden" id="mail-lang" value="it">
+        <textarea id="email-text" readonly></textarea>
+        <div class="btn-group">
+            <button class="btn btn-email" onclick="copyText($('email-text').value)">📋 Copia testo</button>
+            <button class="btn btn-sheet" onclick="openMailClient()">📧 Nuova email</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// =====================================================================
+//  UTILITÀ
+// =====================================================================
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+const fx = (v, d = 1) => (isFinite(v) ? v.toFixed(d) : '—');
+const it = (v, d = 2) => isFinite(v) ? (+v.toFixed(d)).toLocaleString('it-IT', { maximumFractionDigits: d }) : '—';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+};
+function copyText(t) {
+    navigator.clipboard.writeText(t).then(showToast).catch(() => alert('Copia non riuscita. Testo:\n\n' + t));
+}
+function showToast() { const t = $('toast'); t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2500); }
+
+// =====================================================================
+//  PARAMETRI (globali)
+// =====================================================================
+const DEFAULTS = {
+    led: 35, staffaPasso: 50, staffaKg: 7, caviPerPannello: 2, cavoKg: 1, margine: 20,
+    wPerM2: 800, kw16: 2.5, max16: 3, kw32: 20,
+    minDepth: 35, tolW: 2, tolH: 1
+};
+const SETTINGS_SCHEMA = [
+    { title: '⚖️ Pesi', items: [
+        ['led', 'Peso ledwall', 'kg/m² – vale per tutti i tipi (classico, flessibile, curvo…)', 0.5],
+        ['staffaPasso', 'Staffe di sospensione: 1 ogni', 'cm di larghezza', 1],
+        ['staffaKg', 'Peso staffa', 'kg cad.', 0.5],
+        ['caviPerPannello', 'Cavi per pannello', 'n.', 1],
+        ['cavoKg', 'Peso cavo', 'kg cad.', 0.1],
+        ['margine', 'Margine di sicurezza portata', '%', 1]
+    ]},
+    { title: '⚡ Energia elettrica', items: [
+        ['wPerM2', 'Consumo massimo', 'W/m²', 10],
+        ['kw16', 'Carico max per presa 16 A monofase', 'kW per linea', 0.1],
+        ['max16', 'Oltre questo n. di prese 16 A → passa a 32 A trifase', 'prese', 1],
+        ['kw32', 'Carico max per presa 32 A trifase', 'kW per linea', 0.5]
+    ]},
+    { title: '🏛️ Vano / incasso', items: [
+        ['minDepth', 'Profondità minima base di supporto', 'cm (ledwall dritto)', 1],
+        ['tolW', 'Foro incasso: tolleranza larghezza (AB)', '+ cm', 0.5],
+        ['tolH', 'Foro incasso: tolleranza altezza (BC)', '+ cm', 0.5]
+    ]}
+];
+let S = Object.assign({}, DEFAULTS, store.get('lpt-settings', {}));
+
+function renderSettings() {
+    $('settings-grid').innerHTML = SETTINGS_SCHEMA.map(g => `
+        <div class="card"><h3 style="color:var(--accent);">${g.title}</h3>
+        ${g.items.map(([k, l, u, st]) => `<div class="set-row"><div>${l}<small>${u}</small></div>
+            <input type="number" step="${st}" min="0" value="${S[k]}" data-k="${k}"></div>`).join('')}
+        </div>`).join('') + `<div class="card"><h3 style="color:var(--accent);">ℹ️ Equivalenze</h3><div id="eq-box" style="font-size:13px;line-height:1.7;color:var(--text-dim)"></div></div>`;
+    $('settings-grid').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+        const v = parseFloat(inp.value); if (!isFinite(v)) return;
+        S[inp.dataset.k] = v; store.set('lpt-settings', S); onSettingsChange();
+    }));
+    updateEq();
+}
+function updateEq() {
+    const b = $('eq-box'); if (!b) return;
+    b.innerHTML = `Pannello 50×50: <b style="color:#fff">${it(S.led * 0.25)} kg</b><br>
+        Pannello 50×100: <b style="color:#fff">${it(S.led * 0.5)} kg</b><br>
+        1 m² di ledwall: <b style="color:#fff">${S.wPerM2} W</b> · <b style="color:#fff">${S.led} kg</b><br>
+        Appeso 1 m di larghezza: <b style="color:#fff">${it(100 / S.staffaPasso, 1)} staffe</b> (${it(100 / S.staffaPasso * S.staffaKg)} kg)`;
+}
+function resetSettings() { S = Object.assign({}, DEFAULTS); store.set('lpt-settings', S); renderSettings(); onSettingsChange(); }
+function onSettingsChange() {
+    updateEq(); paramStrip();
+    $('kg-show').innerText = S.led;
+    $('mg-show').innerText = S.margine;
+    recompute('base'); renderMulti(false);
+}
+function paramStrip() {
+    $('param-strip').innerHTML = `<span>Peso <b>${S.led} kg/m²</b></span><span>Staffa <b>${S.staffaKg} kg / ${S.staffaPasso} cm</b></span>
+        <span>Cavi <b>${S.caviPerPannello} × ${S.cavoKg} kg</b> per pannello</span><span>Margine <b>+${S.margine}%</b></span>
+        <span>Consumo <b>${S.wPerM2} W/m²</b></span><span>Profondità min. <b>${S.minDepth} cm</b></span>`;
+}
+
+// ---- Calcoli condivisi ----
+function hangCalc(panels, moduleAreaM2, widthCm) {
+    const staffe = Math.ceil(widthCm / S.staffaPasso - 1e-6);
+    const cavi = Math.round(panels * S.caviPerPannello);
+    const kgPan = panels * moduleAreaM2 * S.led, kgSt = staffe * S.staffaKg, kgCa = cavi * S.cavoKg;
+    const tot = kgPan + kgSt + kgCa;
+    return { panels, staffe, cavi, kgPan, kgSt, kgCa, tot, cap: Math.ceil(tot * (1 + S.margine / 100) - 1e-9) };
+}
+function elecCalc(areaM2) {
+    const kw = areaM2 * S.wPerM2 / 1000;
+    let n16 = Math.max(1, Math.ceil(kw / S.kw16 - 1e-9)), n32 = 0;
+    if (n16 > S.max16) { n32 = Math.ceil(kw / S.kw32 - 1e-9); n16 = 0; }
+    return { kw, n16, n32 };
+}
+const portata = areaM2 => Math.ceil(areaM2 * S.led - 1e-9);
+
+// =====================================================================
+//  ROUTER
+// =====================================================================
+function go(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === page));
+    if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page);
+    if (page === 'scheda') buildSheet();
+    window.scrollTo(0, 0);
+}
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+window.addEventListener('hashchange', () => go(location.hash.slice(1) || 'home'));
+function openSheet(src) { $('sh-src').value = src; syncSeg('seg-src', src); go('scheda'); }
+function syncSeg(segId, val) { $(segId).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === val)); }
+
+// =====================================================================
+//  CALCOLATORE DRITTO / CURVO / CERCHIO
+// =====================================================================
+const SAFE_AREA = 10.0;
+const THETA_MAX = 2 * Math.PI * 0.97;
+const STANDARD_STEPS = [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20];
+const PRESETS = {
+    classico: [
+        { id: 'c50x50', label: '50 × 50 cm (cabinet standard)', w: 50, h: 50, t: 8.5 },
+        { id: 'c50x100', label: '50 × 100 cm', w: 50, h: 100, t: 8.5 },
+        { id: 'c100x100', label: '100 × 100 cm', w: 100, h: 100, t: 9 },
+        { id: 'custom', label: 'Personalizzato / Custom' }
+    ],
+    flessibile: [
+        { id: 'f32x16', label: '32 × 16 cm (modulo flessibile)', w: 32, h: 16, t: 5 },
+        { id: 'f24x24', label: '24 × 24 cm', w: 24, h: 24, t: 5 },
+        { id: 'custom', label: 'Personalizzato / Custom' }
+    ]
+};
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const canvasE = $('canvas-elev'), ctxE = canvasE.getContext('2d');
+let last = null;
+
+function params() {
+    return {
+        type: $('panel-type').value, shape: $('shape').value, concave: $('curve-mode').value === 'concavo',
+        w: Math.max(1, num('w-val')), h: Math.max(1, num('h-val')),
+        n: Math.max(1, Math.round(num('n-val'))), m: Math.max(1, Math.round(num('m-val'))),
+        t: Math.max(0, num('t-val')), maxA: num('maxa-val'), minR: num('minr-val'),
+        mount: $('mount').value, baseH: Math.max(0, num('baseh-val')), hangH: Math.max(0, num('hangh-val')),
+        barH: Math.max(0, num('barh-val')), pts: Math.max(0, Math.round(num('pts-val'))), wood: $('wood').checked
+    };
+}
+function radiusFromTheta(P, theta) {
+    if (theta < 1e-6) return Infinity;
+    return P.type === 'classico' ? P.w / (2 * Math.sin(theta / (2 * P.n))) : (P.w * P.n) / theta;
+}
+function thetaFromRadius(P, R) {
+    if (!isFinite(R) || R <= 0) return 0;
+    if (P.type === 'classico') { if (R <= P.w / 2) return THETA_MAX; return Math.min(THETA_MAX, 2 * P.n * Math.asin(P.w / (2 * R))); }
+    return Math.min(THETA_MAX, (P.w * P.n) / R);
+}
+
+function solveGeometry(P, theta) {
+    const isCircle = P.shape === 'cerchio';
+    const k = P.type === 'flessibile' ? 8 : 1;
+    const N = P.n * k, seg = P.w / k, a = theta / N;
+    let ang = P.concave ? (N - 1) * a / 2 : -(N - 1) * a / 2;
+    const step = P.concave ? -a : a;
+    const front = [{ x: 0, y: 0 }], segNorm = [];
+    let x = 0, y = 0;
+    for (let i = 0; i < N; i++) {
+        x += seg * Math.cos(ang); y += seg * Math.sin(ang);
+        front.push({ x, y }); segNorm.push(ang + Math.PI / 2); ang += step;
+    }
+    const modules = [];
+    if (k === 1) {
+        for (let i = 0; i < N; i++) {
+            const c = Math.cos(segNorm[i]), s = Math.sin(segNorm[i]);
+            modules.push({ f: [front[i], front[i + 1]], r: [{ x: front[i].x + P.t * c, y: front[i].y + P.t * s }, { x: front[i + 1].x + P.t * c, y: front[i + 1].y + P.t * s }], nAng: segNorm[i] });
+        }
+    } else {
+        const rear = [];
+        for (let j = 0; j <= N; j++) {
+            let n1, n2;
+            if (j === 0) { n1 = isCircle ? segNorm[N - 1] : segNorm[0]; n2 = segNorm[0]; }
+            else if (j === N) { n1 = segNorm[N - 1]; n2 = isCircle ? segNorm[0] : segNorm[N - 1]; }
+            else { n1 = segNorm[j - 1]; n2 = segNorm[j]; }
+            const vx = Math.cos(n1) + Math.cos(n2), vy = Math.sin(n1) + Math.sin(n2);
+            const len = Math.hypot(vx, vy) || 1, d = P.t / Math.max(len / 2, 0.2);
+            rear.push({ x: front[j].x + d * vx / len, y: front[j].y + d * vy / len });
+        }
+        for (let mI = 0; mI < P.n; mI++) modules.push({ f: front.slice(mI * k, mI * k + k + 1), r: rear.slice(mI * k, mI * k + k + 1), nAng: segNorm[mI * k + Math.floor(k / 2)] });
+    }
+    const rearAll = modules.flatMap(m => m.r);
+    const xs = a => a.map(p => p.x), ys = a => a.map(p => p.y);
+    const fMinX = Math.min(...xs(front)), fMaxX = Math.max(...xs(front)), fMinY = Math.min(...ys(front)), fMaxY = Math.max(...ys(front));
+    const rMinX = Math.min(...xs(rearAll)), rMaxX = Math.max(...xs(rearAll)), rMinY = Math.min(...ys(rearAll)), rMaxY = Math.max(...ys(rearAll));
+    const G = { front, modules, rearAll, k, isCircle, concave: P.concave };
+    G.c1 = fMaxX - fMinX; G.c2 = rMaxX - rMinX; G.h_arc = fMaxY - fMinY;
+    G.h_metal_only = Math.max(rMaxY, fMaxY) - Math.min(rMinY, fMinY);
+    G.h_tot = G.h_metal_only + SAFE_AREA;
+    G.minX = Math.min(fMinX, rMinX); G.maxX = Math.max(fMaxX, rMaxX); G.minY = Math.min(fMinY, rMinY);
+    if (isCircle) {
+        const verts = front.slice(0, N);
+        const cx = verts.reduce((s, p) => s + p.x, 0) / N, cy = verts.reduce((s, p) => s + p.y, 0) / N;
+        const dist = p => Math.hypot(p.x - cx, p.y - cy);
+        const mids = []; for (let i = 0; i < N; i++) mids.push({ x: (front[i].x + front[i + 1].x) / 2, y: (front[i].y + front[i + 1].y) / 2 });
+        G.center = { x: cx, y: cy }; G.rVert = Math.max(...verts.map(dist)); G.rApo = Math.min(...mids.map(dist));
+        G.rRearMin = Math.min(...rearAll.map(dist)); G.rRearMax = Math.max(...rearAll.map(dist));
+        if (!P.concave) { G.dLed = 2 * G.rVert; G.dBack = 2 * G.rRearMin; G.dFree = 2 * (G.rRearMin - SAFE_AREA); G.footprint = G.dLed; }
+        else { G.dLed = 2 * G.rApo; G.dBack = 2 * G.rRearMax; G.dFree = 2 * G.rApo; G.footprint = 2 * (G.rRearMax + SAFE_AREA); }
+    }
+    return G;
+}
+
+function solveMount(P, G) {
+    const L = P.w * P.n, H = P.m * P.h, area = (L * H) / 10000;
+    const hanging = P.mount === 'appeso';
+    const bottom = hanging ? P.hangH : P.baseH, top = bottom + H;
+    const rig = hanging ? top + P.barH : null;
+    const autoPts = G.isCircle ? Math.max(3, Math.ceil(L / 100)) : Math.max(2, Math.ceil(L / 100) + 1);
+    const pts = P.pts > 0 ? P.pts : autoPts;
+    const projW = G.isCircle ? G.footprint : G.c1;
+    const ledKg = area * S.led;
+    const hc = hangCalc(P.n * P.m, (P.w * P.h) / 10000, L);
+    return { L, H, area, bottom, top, rig, maxH: rig !== null ? rig : top, pts, autoPts: P.pts === 0, projW,
+        ledKg, portata: portata(area), hc, loadPt: hc.cap / pts, linear: ledKg / Math.max(projW / 100, 0.01), modules: P.n * P.m,
+        elec: elecCalc(area) };
+}
+
+function recompute(src) {
+    const P = params();
+    let theta;
+    if (P.shape === 'cerchio') {
+        if (src === 'radius') {
+            const R = num('r-val') * 100;
+            let nn = P.type === 'classico' ? (R > P.w / 2 ? Math.round(Math.PI / Math.asin(P.w / (2 * R))) : 3) : Math.round((2 * Math.PI * R) / P.w);
+            nn = Math.max(3, Math.min(400, nn)); P.n = nn; $('n-val').value = nn; $('n-slider').value = nn;
+        }
+        if (P.n < 3) { P.n = 3; $('n-val').value = 3; $('n-slider').value = 3; }
+        theta = 2 * Math.PI;
+    } else if (src === 'chord') {
+        const L = P.w * P.n, target = Math.min(Math.max(num('c-val'), 1), L);
+        if (target >= L - 0.01) theta = 0;
+        else { let lo = 0, hi = THETA_MAX; for (let i = 0; i < 45; i++) { const mid = (lo + hi) / 2; if (solveGeometry(P, mid).c1 > target) lo = mid; else hi = mid; } theta = (lo + hi) / 2; }
+    } else if (src === 'radius') {
+        theta = $('r-val').value === '' ? 0 : thetaFromRadius(P, num('r-val') * 100);
+    } else {
+        const a = num('a-val') * Math.PI / 180;
+        theta = Math.min(THETA_MAX, Math.max(0, P.type === 'classico' ? P.n * a : a));
+    }
+    const G = solveGeometry(P, theta), M = solveMount(P, G), R = radiusFromTheta(P, theta);
+    const jointDeg = (theta / P.n) * 180 / Math.PI, totalDeg = theta * 180 / Math.PI;
+    const L = P.w * P.n;
+    $('l-text').innerText = `${fx(L, 1)} cm  (${fx(L / 100, 2)} m)`;
+    $('c-slider').max = L;
+    if (src !== 'angle') { const av = P.type === 'classico' ? jointDeg : totalDeg; $('a-val').value = +av.toFixed(2); $('a-slider').value = av; }
+    if (src !== 'chord' && P.shape === 'arco') { $('c-val').value = G.c1.toFixed(1); $('c-slider').value = G.c1; }
+    if (src !== 'radius') {
+        if (isFinite(R)) { $('r-val').value = (R / 100).toFixed(2); $('r-slider').value = Math.min(50, R / 100); }
+        else { $('r-val').value = ''; $('r-slider').value = 50; }
+    }
+    $('leg-t').innerText = P.t; $('kg-show').innerText = S.led;
+    const badge = $('mode-badge');
+    const modes = { angle: ['⚙️ Modalità: Calcolo da Angolo / Angle Mode', 'var(--accent)'], chord: ['🔍 Modalità: Ricerca da Corda / Chord Mode', 'var(--accent-warn)'], radius: ['📐 Modalità: Ricerca da Raggio / Radius Mode', 'var(--accent-blue)'] };
+    if (P.shape === 'cerchio') { badge.innerHTML = '◯ Modalità: Cerchio completo 360°'; badge.style.color = badge.style.borderColor = 'var(--accent-purple)'; }
+    else if (theta < 1e-6) { badge.innerHTML = '▭ Ledwall DRITTO (angolo 0°)'; badge.style.color = badge.style.borderColor = '#fff'; }
+    else if (modes[src]) { badge.innerHTML = modes[src][0]; badge.style.color = badge.style.borderColor = modes[src][1]; }
+    last = { P, G, M, R, theta, jointDeg, totalDeg };
+    renderResults(last); drawTop(last); drawElevation(last); saveCurvo();
+    if ($('page-scheda').classList.contains('active')) buildSheet();
+}
+
+const closestStep = a => STANDARD_STEPS.reduce((p, c) => Math.abs(c - a) < Math.abs(p - a) ? c : p);
+
+function getWarnings(D) {
+    const { P, G, M, R, jointDeg } = D, w = [];
+    if (P.type === 'classico') {
+        if (P.maxA > 0 && jointDeg > P.maxA + 1e-6) {
+            if (P.shape === 'cerchio') { const nm = Math.ceil(360 / P.maxA); w.push(`⚠️ Con ${P.n} cabinet lo snodo è ${fx(jointDeg, 2)}°, oltre il massimo di ${P.maxA}°. Per chiudere il cerchio servono almeno <strong>${nm} cabinet</strong> (Ø ≈ ${fx(P.w / Math.sin(Math.PI / nm) / 100, 2)} m).`); }
+            else w.push(`⚠️ Angolo per snodo ${fx(jointDeg, 2)}° oltre il limite del cabinet (${P.maxA}°).`);
+        }
+    } else {
+        if (P.minR > 0 && isFinite(R) && R < P.minR * 100) w.push(`⚠️ Raggio ${fx(R / 100, 2)} m inferiore al raggio minimo del modulo flessibile (${P.minR} m).`);
+        if (P.mount === 'appeso') w.push('ℹ️ Ledwall flessibile appeso: serve un telaio/struttura portante sagomata dedicata.');
+    }
+    if (G.isCircle && !P.concave && G.dFree < 0) w.push('⚠️ Diametro interno insufficiente per la safe area di 10 cm dietro ai cabinet.');
+    if (P.mount === 'appeso') w.push(`ℹ️ Portata ${M.hc.cap} kg (+${S.margine}%): carico statico indicativo, esclusi truss e motori. Americana motorizzata.`);
+    if (P.mount !== 'appeso') w.push(`ℹ️ Portata richiesta alla base: ${M.portata} kg (${S.led} kg/m²) ≈ ${fx(M.linear, 0)} kg per metro lineare.`);
+    return w;
+}
+
+function renderResults(D) {
+    const { P, G, M, R, jointDeg, totalDeg } = D, rows = [];
+    const sec = t => rows.push(`<tr class="sec"><td colspan="2">${t}</td></tr>`);
+    const row = (t, sub, v, color, vsub) => rows.push(`<tr><th><strong>${t}</strong>${sub}</th><td class="val" style="color:${color || 'var(--accent)'}">${v}${vsub ? `<span class="val-sub">${vsub}</span>` : ''}</td></tr>`);
+    sec('Pianta / Top view');
+    row('Raggio Reale (R)', 'Raggio geometrico / Real Radius', isFinite(R) ? `${fx(R / 100, 2)} m` : 'Dritto (∞)', 'var(--accent-blue)', isFinite(R) ? `Ø ${fx(R / 50, 2)} m` : 'Flat');
+    if (!G.isCircle) {
+        row('Corda di Base (c1)', 'Luce Nicchia Frontale / Front Chord', `${fx(G.c1)} cm`, null, 'Luce nicchia / Front LED');
+        row('Seconda Corda (c2)', 'Corda retro chassis / Rear Width', `${fx(G.c2)} cm`, 'var(--accent-purple)');
+        row('Altezza Rettangolo (H)', 'Profondità Vano (con +10cm Safe)', `${fx(G.h_tot)} cm`, 'var(--accent-warn)', `(${fx(G.h_metal_only)} metallo + 10.0 Safe)`);
+        row('Sagitta Residua (hr)', 'Profondità solo curva / Arc Sagitta', `${fx(G.h_arc)} cm`, '#fff');
+    } else if (!P.concave) {
+        row('Diametro LED (esterno)', 'Outer LED Ø', `${fx(G.dLed)} cm`, null, 'Ingombro a terra');
+        row('Diametro retro cabinet', 'Inner chassis Ø', `${fx(G.dBack)} cm`, 'var(--accent-purple)');
+        row('Diametro libero interno', 'Dopo safe area 10 cm', `${fx(G.dFree)} cm`, G.dFree < 0 ? 'var(--accent-safe)' : 'var(--accent-warn)');
+    } else {
+        row('Diametro LED (interno)', 'Inner LED Ø', `${fx(G.dLed)} cm`, null, 'Area visione interna');
+        row('Diametro retro cabinet', 'Outer chassis Ø', `${fx(G.dBack)} cm`, 'var(--accent-purple)');
+        row('Ingombro totale', 'Ø con safe area 10 cm', `${fx(G.footprint)} cm`, 'var(--accent-warn)');
+    }
+    if (P.type === 'classico') {
+        const cs = closestStep(jointDeg);
+        row('Angolo Snodo', 'Per giunto / Per joint', `${fx(jointDeg, 2)}°`, 'var(--accent-blue)', `Arco totale ${fx(totalDeg, 1)}°`);
+        if (!G.isCircle && jointDeg > 0.01) row('Angolo Commerciale', 'Snodo Suggerito', `${cs}° <button class="mini-btn" onclick="applyStep(${cs})">Applica</button>`, 'var(--accent-blue)');
+    } else row('Angolo totale arco', 'Curva continua', `${fx(totalDeg, 1)}°`, 'var(--accent-blue)', isFinite(R) && P.minR > 0 ? (R >= P.minR * 100 ? '✅ Raggio min. rispettato' : '❌ Sotto raggio minimo') : '');
+
+    sec('Alzato, pesi & energia');
+    row('Superficie LED', `${P.n} × ${P.m} = ${M.modules} moduli da ${P.w}×${P.h} cm`, `${fx(M.L)} × ${fx(M.H)} cm`, '#fff', `${it(M.area)} m²`);
+    row('Larghezza vista frontale', 'Projected width', `${fx(M.projW)} cm`, 'var(--accent-warn)');
+    const mountName = { terra: 'A terra', rialzata: 'Base rialzata', appeso: 'Appeso' }[P.mount];
+    row('Bordo inferiore / superiore', mountName, `${fx(M.bottom, 0)} / ${fx(M.top, 0)} cm`, '#fff');
+    if (P.mount === 'appeso') {
+        row('Quota punti di aggancio', 'Con staffe / Rigging height', `${fx(M.rig, 0)} cm`, 'var(--accent-warn)');
+        row('Staffe · Cavi', `1 staffa ogni ${S.staffaPasso} cm · ${S.caviPerPannello} cavi/pannello`, `${M.hc.staffe} · ${M.hc.cavi}`, '#fff');
+        row('Peso complessivo', `pannelli ${it(M.hc.kgPan, 1)} + staffe ${it(M.hc.kgSt, 1)} + cavi ${it(M.hc.kgCa, 1)}`, `${it(M.hc.tot, 1)} kg`, 'var(--accent-safe)');
+        row('Portata richiesta', `+${S.margine}% sicurezza · ${M.pts} punti${M.autoPts ? ' (auto)' : ''}`, `${M.hc.cap} kg`, 'var(--accent-safe)', `~${fx(M.loadPt, 0)} kg per punto`);
+    } else {
+        row('Portata peso base', `${S.led} kg/m²`, `${M.portata} kg`, 'var(--accent-safe)', `${fx(M.linear, 0)} kg/m lineare`);
+    }
+    row('Energia elettrica', `${S.wPerM2} W/m² max`, `${it(M.elec.kw)} kW`, 'var(--accent-blue)', M.elec.n32 ? `${M.elec.n32} × presa 32 A trifase` : `${M.elec.n16} × presa 16 A monofase`);
+    $('res-table').innerHTML = rows.join('');
+    const w = getWarnings(D), wb = $('warnings');
+    wb.innerHTML = w.map(x => `<div>${x}</div>`).join(''); wb.classList.toggle('hidden', w.length === 0);
+}
+function applyStep(a) { $('a-val').value = a; $('a-slider').value = a; recompute('angle'); }
+
+// ---------- Disegno pianta (canvas) ----------
+function drawTop(D) {
+    const { P, G } = D, W = canvas.width;
+    const boxW = G.maxX - G.minX, boxH = G.h_tot;
+    const scale = Math.min((W - 170) / Math.max(boxW, 1), 300 / Math.max(boxH, 1), 4);
+    canvas.height = G.isCircle ? 500 : Math.round(Math.max(300, 130 + boxH * scale + 70));
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#08090c'; ctx.fillRect(0, 0, W, H);
+    if (G.isCircle) return drawTopCircle(D);
+    const ox = W / 2 - ((G.minX + G.maxX) / 2) * scale, oy = 130 - G.minY * scale;
+    const X = p => p.x * scale + ox, Y = p => p.y * scale + oy;
+    const boxX = G.minX * scale + ox, boxY = 130, bw = boxW * scale, bh = boxH * scale;
+    ctx.strokeStyle = '#ffaa00'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.strokeRect(boxX, boxY, bw, bh); ctx.setLineDash([]);
+    drawModules(G, X, Y);
+    ctx.strokeStyle = '#c56cf0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(boxX, boxY + bh); ctx.lineTo(boxX + bw, boxY + bh); ctx.stroke();
+    const fS = G.front[0], fE = G.front[G.front.length - 1];
+    const topEdgeY = Math.min(...G.front.map(Y)), chordY = topEdgeY - 25;
+    ctx.strokeStyle = '#ff4444'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(fS), chordY); ctx.lineTo(X(fS), Y(fS)); ctx.moveTo(X(fE), chordY); ctx.lineTo(X(fE), Y(fE)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(fS), chordY); ctx.lineTo(X(fE), chordY); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#00ff88'; ctx.font = 'bold 13px Segoe UI';
+    ctx.fillText('👀 PUNTO DI VISTA PUBBLICO / FRONT VIEW 👀', W / 2, Math.max(18, topEdgeY - 65));
+    ctx.fillStyle = '#ff4444'; ctx.font = 'bold 12px Segoe UI'; ctx.fillText(`Corda di Base (c1): ${fx(G.c1)} cm`, W / 2, chordY - 8);
+    ctx.fillStyle = '#c56cf0'; ctx.fillText(`Fondo Parete (c2 retro: ${fx(G.c2)} cm)`, W / 2, boxY + bh + 22);
+    const deepest = Math.max(...G.rearAll.map(Y), ...G.front.map(Y));
+    ctx.fillStyle = '#ff4757'; ctx.font = '11px Segoe UI'; ctx.fillText('+10 cm SAFE AREA', W / 2, (deepest + boxY + bh) / 2 + 4);
+    ctx.fillStyle = '#ffaa00'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'left';
+    ctx.fillText('H', boxX + bw + 8, boxY + bh / 2 - 4); ctx.fillText(`${fx(G.h_tot)} cm`, boxX + bw + 8, boxY + bh / 2 + 12);
+    drawTag(P);
+}
+function drawModules(G, X, Y) {
+    G.modules.forEach(mod => {
+        ctx.beginPath(); mod.f.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p)));
+        [...mod.r].reverse().forEach(p => ctx.lineTo(X(p), Y(p))); ctx.closePath();
+        ctx.fillStyle = '#232733'; ctx.fill(); ctx.strokeStyle = '#383e52'; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+    ctx.strokeStyle = '#ff4757'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); G.rearAll.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath(); G.front.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.stroke();
+}
+function drawTopCircle(D) {
+    const { P, G } = D, W = canvas.width, H = canvas.height;
+    const rFit = P.concave ? G.rRearMax + SAFE_AREA : Math.max(G.rVert, G.rRearMax);
+    const scale = Math.min((W - 160) / (2 * rFit), (H - 130) / (2 * rFit));
+    const cx = W / 2, cy = H / 2 + 15;
+    const X = p => (p.x - G.center.x) * scale + cx, Y = p => (p.y - G.center.y) * scale + cy;
+    const half = (G.footprint / 2) * scale;
+    ctx.strokeStyle = '#ffaa00'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.strokeRect(cx - half, cy - half, half * 2, half * 2);
+    ctx.strokeStyle = '#ff4757'; ctx.setLineDash([3, 5]);
+    const rs = P.concave ? G.rRearMax + SAFE_AREA : G.rRearMin - SAFE_AREA;
+    if (rs > 0) { ctx.beginPath(); ctx.arc(cx, cy, rs * scale, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.setLineDash([]);
+    drawModules(G, X, Y);
+    const rD = (G.dLed / 2) * scale;
+    ctx.strokeStyle = '#ff4444'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - rD, cy); ctx.lineTo(cx + rD, cy); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ff4444'; ctx.font = 'bold 12px Segoe UI';
+    ctx.fillText(`Ø LED ${P.concave ? 'interno' : 'esterno'}: ${fx(G.dLed)} cm`, cx, cy - 8);
+    ctx.fillStyle = '#00ff88'; ctx.font = 'bold 13px Segoe UI';
+    ctx.fillText(P.concave ? '👀 PUBBLICO ALL\'INTERNO / IMMERSIVE TUNNEL' : '👀 PUBBLICO TUTTO INTORNO / 360° COLUMN', W / 2, 24);
+    ctx.fillStyle = '#ffaa00'; ctx.font = 'bold 12px Segoe UI'; ctx.fillText(`Ingombro: ${fx(G.footprint)} × ${fx(G.footprint)} cm`, cx, cy + half + 18);
+    if (rs > 0) { ctx.fillStyle = '#ff4757'; ctx.font = '11px Segoe UI'; ctx.fillText(P.concave ? '+10 cm safe area esterna' : `Ø libero interno ${fx(G.dFree)} cm`, cx, cy + 22); }
+    drawTag(P);
+}
+function drawTag(P) {
+    ctx.textAlign = 'left'; ctx.font = '11px Segoe UI'; ctx.fillStyle = '#8e92a4';
+    const dir = P.shape === 'cerchio' ? (P.concave ? 'LED interno' : 'LED esterno') : (P.concave ? 'concavo' : 'convesso');
+    ctx.fillText(`${P.type.toUpperCase()} · ${P.shape.toUpperCase()} · ${dir} · ${P.n}×${P.m} moduli ${P.w}×${P.h} cm`, 10, canvas.height - 10);
+}
+
+// ---------- Disegno prospetto (canvas) ----------
+function projCols(G, P) {
+    if (!G.isCircle) return G.modules.map(m => ({ x0: Math.min(...m.f.map(p => p.x)), x1: Math.max(...m.f.map(p => p.x)) }));
+    if (!P.concave) return G.modules.filter(m => Math.sin(m.nAng) > 0.02).map(m => ({ x0: Math.min(...m.f.map(p => p.x)), x1: Math.max(...m.f.map(p => p.x)) }));
+    return [];
+}
+function projRange(G, P) {
+    if (G.isCircle) { const d = P.concave ? G.footprint : G.dLed; return [G.center.x - d / 2, G.center.x + d / 2]; }
+    return [Math.min(...G.front.map(p => p.x)), Math.max(...G.front.map(p => p.x))];
+}
+function drawElevation(D) {
+    const { P, G, M } = D, c = ctxE, W = canvasE.width, H = canvasE.height;
+    c.clearRect(0, 0, W, H); c.fillStyle = '#08090c'; c.fillRect(0, 0, W, H);
+    const cols = projCols(G, P);
+    const [xMin, xMax] = projRange(G, P), projW = xMax - xMin;
+    const ground = H - 40, totalH = M.maxH + (P.mount === 'appeso' ? 60 : 20);
+    const s = Math.min((W - 260) / Math.max(projW, 1), (ground - 30) / Math.max(totalH, 1));
+    const left = 50 + ((W - 260) - projW * s) / 2;
+    const X = x => left + (x - xMin) * s, Yh = h => ground - h * s, xL = X(xMin), xR = X(xMax);
+    c.strokeStyle = '#555b70'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, ground); c.lineTo(W - 10, ground); c.stroke();
+    c.strokeStyle = '#2d3142'; c.lineWidth = 1;
+    for (let x = 10; x < W - 10; x += 12) { c.beginPath(); c.moveTo(x, ground); c.lineTo(x - 8, ground + 8); c.stroke(); }
+    if (P.mount === 'terra' && P.baseH > 0) {
+        c.fillStyle = '#3a3f52'; const fw = Math.max(6, 20 * s), nF = Math.max(2, Math.ceil(projW / 100) + 1);
+        for (let i = 0; i < nF; i++) c.fillRect(xL + (xR - xL) * (i / (nF - 1)) - fw / 2, Yh(P.baseH), fw, P.baseH * s);
+    } else if (P.mount === 'rialzata' && P.baseH > 0) {
+        const ext = 20 * s;
+        c.fillStyle = '#2a2418'; c.fillRect(xL - ext, Yh(P.baseH), xR - xL + 2 * ext, P.baseH * s);
+        c.strokeStyle = '#8a6d3b'; c.lineWidth = 1.5; c.strokeRect(xL - ext, Yh(P.baseH), xR - xL + 2 * ext, P.baseH * s);
+        c.fillStyle = '#c9a46a'; c.font = '11px Segoe UI'; c.textAlign = 'center';
+        if (P.baseH * s > 14) c.fillText(`Base di supporto h ${fx(P.baseH, 0)} cm`, (xL + xR) / 2, Yh(P.baseH / 2) + 4);
+    } else if (P.mount === 'appeso') {
+        c.strokeStyle = '#555b70'; c.setLineDash([3, 4]); c.lineWidth = 1;
+        c.beginPath(); c.moveTo((xL + xR) / 2, ground); c.lineTo((xL + xR) / 2, Yh(M.bottom)); c.stroke(); c.setLineDash([]);
+        const bh = Math.max(3, P.barH * s);
+        c.fillStyle = '#6b7186'; c.fillRect(xL, Yh(M.top) - bh, xR - xL, bh);
+        for (let i = 0; i < M.pts; i++) {
+            const px = M.pts === 1 ? (xL + xR) / 2 : xL + (xR - xL) * (i / (M.pts - 1)), py = Yh(M.top) - bh, ty = Math.max(8, py - 40);
+            c.strokeStyle = '#ff4757'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py); c.lineTo(px, ty); c.stroke();
+            c.fillStyle = '#ff4757'; c.beginPath(); c.moveTo(px - 5, ty); c.lineTo(px + 5, ty); c.lineTo(px, ty + 8); c.closePath(); c.fill();
+        }
+    }
+    const yB = Yh(M.bottom), yT = Yh(M.top);
+    if (G.isCircle && P.concave) {
+        c.fillStyle = '#232733'; c.fillRect(xL, yT, xR - xL, yB - yT); c.strokeStyle = '#383e52'; c.strokeRect(xL, yT, xR - xL, yB - yT);
+        c.fillStyle = '#8e92a4'; c.font = '11px Segoe UI'; c.textAlign = 'center'; c.fillText('Vista esterna: retro cabinet (LED all\'interno)', (xL + xR) / 2, (yT + yB) / 2 + 4);
+    } else {
+        const rowH = P.h * s;
+        cols.forEach(col => {
+            const x0 = X(col.x0), x1 = X(col.x1);
+            c.fillStyle = '#0c2a20'; c.fillRect(x0, yT, x1 - x0, yB - yT);
+            c.strokeStyle = 'rgba(0,255,136,0.35)'; c.lineWidth = 1;
+            if (rowH >= 3) for (let r = 1; r < P.m; r++) { c.beginPath(); c.moveTo(x0, yB - r * rowH); c.lineTo(x1, yB - r * rowH); c.stroke(); }
+            if (x1 - x0 >= 2) { c.beginPath(); c.moveTo(x0, yT); c.lineTo(x0, yB); c.stroke(); }
+        });
+        c.strokeStyle = '#00ff88'; c.lineWidth = 2; c.strokeRect(xL, yT, xR - xL, yB - yT);
+    }
+    c.fillStyle = '#ffaa00'; c.font = 'bold 12px Segoe UI'; c.textAlign = 'center';
+    const wLabel = `Larghezza vista frontale: ${fx(projW)} cm`;
+    c.fillText(wLabel, (xL + xR) / 2, P.mount === 'appeso' ? yB + 16 : yT - 8);
+    const dx = Math.max(xR, (xL + xR) / 2 + c.measureText(wLabel).width / 2) + 20;
+    const dim = (h0, h1, label, color, off) => {
+        const y0 = Yh(h0), y1 = Yh(h1), x = dx + off;
+        c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.moveTo(x - 4, y0); c.lineTo(x + 4, y0); c.moveTo(x - 4, y1); c.lineTo(x + 4, y1); c.stroke();
+        c.font = 'bold 11px Segoe UI'; c.textAlign = 'left'; c.fillText(label, x + 7, (y0 + y1) / 2 + 4);
+    };
+    if (M.bottom > 0) dim(0, M.bottom, `${fx(M.bottom, 0)} cm`, '#8e92a4', 0);
+    dim(M.bottom, M.top, `LED ${fx(M.H, 0)} cm`, '#00ff88', 0);
+    dim(0, M.maxH, `${P.mount === 'appeso' ? 'Aggancio' : 'Top'} ${fx(M.maxH, 0)} cm`, '#ffaa00', 95);
+    c.fillStyle = '#8e92a4'; c.font = '11px Segoe UI'; c.textAlign = 'left';
+    const mName = { terra: `A TERRA · portata ${M.portata} kg`, rialzata: `BASE RIALZATA · portata ${M.portata} kg`, appeso: `APPESO · ${M.hc.staffe} staffe · portata richiesta ${M.hc.cap} kg` }[P.mount];
+    c.fillText(mName, 10, H - 10);
+}
+
+// ---------- Email curvo ----------
+function generateEmailText() {
+    if (!last) return;
+    const { P, G, M, R, jointDeg, totalDeg } = last;
+    const tipo = P.type === 'classico' ? 'CLASSICO a cabinet rigidi (Rigid cabinets)' : 'FLESSIBILE (Flexible modules)';
+    const forma = P.shape === 'cerchio' ? (P.concave ? 'CERCHIO 360° con LED verso l\'interno (Immersive tunnel)' : 'CERCHIO 360° con LED verso l\'esterno (360° column)')
+        : (last.theta < 1e-6 ? 'DRITTO (Flat)' : (P.concave ? 'ARCO CONCAVO (Inward Curve)' : 'ARCO CONVESSO (Outward Curve)'));
+    const raggio = isFinite(R) ? `${fx(R / 100, 2)} m` : 'Dritto (Flat)';
+    const mount = { terra: `A TERRA (Ground stack) – piedini/base h ${fx(P.baseH, 0)} cm`, rialzata: `SU BASE RIALZATA (Raised base) – h base ${fx(P.baseH, 0)} cm`, appeso: `APPESO (Flown) – bordo inferiore a ${fx(P.hangH, 0)} cm da terra` }[P.mount];
+    const curva = P.type === 'classico' ? `- Regolazione Meccanica / Joint Angle: ${fx(jointDeg, 2)}° per snodo${P.shape === 'arco' && jointDeg > 0.01 ? ` (standard suggerito: ${closestStep(jointDeg)}°)` : ''}` : `- Arco totale / Total Arc: ${fx(totalDeg, 1)}°`;
+    let pianta;
+    if (P.shape === 'arco') pianta = `🏛️ QUOTE VANO ARCHITETTONICO / NICHE DIMENSIONS:
+- Corda di Base (c1) [Luce Frontale / Front Width]: ${fx(G.c1)} cm
+- Seconda Corda (c2) [Retro chassis / Rear Width]: ${fx(G.c2)} cm
+- Profondità Totale Vano (H) [Total Niche Depth]: ${fx(G.h_tot)} cm
+- Sagitta Residua (hr) [Front Arc Sagitta]: ${fx(G.h_arc)} cm`;
+    else if (!P.concave) pianta = `🏛️ INGOMBRO IN PIANTA / FOOTPRINT:
+- Diametro esterno LED / Outer LED Ø: ${fx(G.dLed)} cm
+- Diametro interno retro cabinet / Inner chassis Ø: ${fx(G.dBack)} cm
+- Diametro libero interno (dopo safe area) / Free core Ø: ${fx(G.dFree)} cm`;
+    else pianta = `🏛️ INGOMBRO IN PIANTA / FOOTPRINT:
+- Diametro interno LED / Inner LED Ø: ${fx(G.dLed)} cm
+- Diametro esterno retro cabinet / Outer chassis Ø: ${fx(G.dBack)} cm
+- Ingombro totale con safe area / Total footprint Ø: ${fx(G.footprint)} cm`;
+    let alzato = `📏 QUOTE IN ALTEZZA E PESI / HEIGHTS & WEIGHTS:
+- Montaggio / Mounting: ${mount}
+- Bordo inferiore LED / Bottom edge: ${fx(M.bottom, 0)} cm da terra
+- Bordo superiore LED / Top edge: ${fx(M.top, 0)} cm da terra`;
+    if (P.mount === 'appeso') alzato += `
+- Quota punti di aggancio / Rigging height: ${fx(M.rig, 0)} cm
+- Pannelli / Panels: ${M.hc.panels} · Staffe / Brackets: ${M.hc.staffe} · Cavi / Cables: ${M.hc.cavi}
+- Peso complessivo / Total weight: ${it(M.hc.tot, 1)} kg
+- Capacità di portata richiesta (+${S.margine}%) / Required rigging capacity: ${M.hc.cap} kg`;
+    else alzato += `\n- Portata peso base di supporto (${S.led} kg/m²) / Support base load: ${M.portata} kg`;
+    alzato += `\n- Energia / Power: ${it(M.elec.kw)} kW (${M.elec.n32 ? M.elec.n32 + ' × 32 A trifase' : M.elec.n16 + ' × 16 A monofase'})`;
+    let note = `Le quote di profondità includono lo spessore strutturale (${P.t} cm) e una SAFE AREA fissa di +10.0 cm vuoti alle spalle del display, necessaria per aerazione, cablaggi e manutenzione.`;
+    if (P.wood && P.mount !== 'appeso') note += `\n\nPer l'ancoraggio del ledwall è richiesta una struttura in legno alle spalle del display. / A wooden structure behind the display is required for anchoring.`;
+    if (P.mount === 'appeso') note += `\n\nSi richiede che l'americana sia motorizzata e abbassata al nostro arrivo. / The truss must be motorised and lowered on our arrival.`;
+    copyText(`Gentile Cliente / Dear Customer,
+
+Di seguito le specifiche tecniche per l'installazione del Ledwall ${tipo} – ${forma}.
+Below you can find the technical specifications for the LED Wall installation.
+
+📐 SPECIFICHE MODULI / PANEL SPECS:
+- Composizione / Layout: ${P.n} × ${P.m} moduli da ${P.w}×${P.h} cm (${M.modules} moduli)
+- Superficie LED / LED surface: ${fx(M.L)} × ${fx(M.H)} cm (${it(M.area)} m²)
+- Spessore / Thickness: ${P.t} cm
+- Raggio di Curvatura / Radius: ${raggio}
+${curva}
+
+${pianta}
+
+${alzato}
+
+⚠️ NOTA IMPORTANTE / IMPORTANT NOTICE:
+${note}
+
+In allegato la scheda tecnica e lo schema dell'installazione.
+Please find attached the technical sheet and layout.
+
+Cordiali saluti / Best regards,
+Il Team Tecnico`);
+}
+function exportCanvasPNG() {
+    if (!last) return;
+    const head = 50, out = document.createElement('canvas');
+    out.width = canvas.width; out.height = head + canvas.height + canvasE.height + 10;
+    const o = out.getContext('2d');
+    o.fillStyle = '#08090c'; o.fillRect(0, 0, out.width, out.height);
+    o.fillStyle = '#00ff88'; o.font = 'bold 16px Segoe UI'; o.fillText('Ledwall – Schema tecnico / Technical layout', 12, 24);
+    o.fillStyle = '#8e92a4'; o.font = '12px Segoe UI'; o.fillText(new Date().toLocaleDateString('it-IT'), 12, 42);
+    o.drawImage(canvas, 0, head); o.drawImage(canvasE, 0, head + canvas.height + 10);
+    const { P } = last, a = document.createElement('a');
+    a.download = `Ledwall_${P.type}_${P.shape}_${P.mount}.png`; a.href = out.toDataURL('image/png'); a.click();
+}
+
+// ---------- UI curvo ----------
+function fillPresets(type, sel) { $('preset').innerHTML = PRESETS[type].map(p => `<option value="${p.id}">${p.label}</option>`).join(''); if (sel) $('preset').value = sel; }
+function applyPreset(id) {
+    const p = PRESETS[$('panel-type').value].find(x => x.id === id);
+    if (!p || p.id === 'custom') return;
+    $('w-val').value = p.w; $('h-val').value = p.h; $('t-val').value = p.t; $('t-slider').value = p.t;
+}
+function matchPreset() { const w = num('w-val'), h = num('h-val'); const p = PRESETS[$('panel-type').value].find(x => x.w === w && x.h === h); $('preset').value = p ? p.id : 'custom'; }
+function updateVisibility() {
+    const type = $('panel-type').value, shape = $('shape').value, mount = $('mount').value;
+    const isFlex = type === 'flessibile', isCircle = shape === 'cerchio';
+    $('grp-maxa').classList.toggle('hidden', isFlex); $('grp-minr').classList.toggle('hidden', !isFlex);
+    $('grp-chord').classList.toggle('hidden', isCircle); $('grp-angle').classList.toggle('hidden', isCircle);
+    $('a-label').innerHTML = isFlex ? '1. Angolo Totale Arco / <span>Total Arc Angle (°) · 0 = dritto</span>' : '1. Angolo Snodo / <span>Joint Angle (°) · 0 = dritto</span>';
+    $('a-slider').max = isFlex ? 340 : 25; $('a-slider').step = isFlex ? 1 : 0.5;
+    $('r-label').innerHTML = isCircle ? 'Raggio desiderato → calcola n. moduli / <span>Target radius (m)</span>' : '3. OPPURE Raggio Architettonico / <span>OR Radius (m) · vuoto = dritto</span>';
+    const cm = $('curve-mode');
+    cm.options[0].text = isCircle ? 'LED VERSO L\'INTERNO (Tunnel immersivo / Inward)' : 'CONCAVO (Curva verso l\'interno / Inward Curve)';
+    cm.options[1].text = isCircle ? 'LED VERSO L\'ESTERNO (Colonna / totem 360°)' : 'CONVESSO (Curva verso l\'esterno / Outward Curve)';
+    $('grp-baseh').classList.toggle('hidden', mount === 'appeso'); $('grp-hang').classList.toggle('hidden', mount !== 'appeso');
+    $('grp-wood').classList.toggle('hidden', mount === 'appeso');
+    $('baseh-label').innerHTML = mount === 'rialzata' ? 'Altezza base di supporto / pedana <span>(cm)</span>' : 'Altezza piedini / ground support <span>(cm)</span>';
+    syncSeg('seg-type', type); syncSeg('seg-shape', shape); syncSeg('seg-mount', mount);
+}
+function setupSeg(segId, hiddenId, onChange) {
+    $(segId).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if ($(hiddenId).value === b.dataset.v) return;
+        const prev = $(hiddenId).value; $(hiddenId).value = b.dataset.v; syncSeg(segId, b.dataset.v); onChange(prev, b.dataset.v);
+    }));
+}
+setupSeg('seg-type', 'panel-type', (prev, next) => {
+    const oldL = num('w-val') * num('n-val'), oldH = num('h-val') * num('m-val'), oldTheta = last ? last.theta : 0;
+    fillPresets(next); applyPreset(PRESETS[next][0].id);
+    const nn = Math.max($('shape').value === 'cerchio' ? 3 : 1, Math.round(oldL / num('w-val'))), mm = Math.max(1, Math.round(oldH / num('h-val')));
+    $('n-val').value = nn; $('n-slider').value = nn; $('m-val').value = mm; $('m-slider').value = mm;
+    const a = next === 'classico' ? (oldTheta / nn) * 180 / Math.PI : oldTheta * 180 / Math.PI;
+    $('a-val').value = +a.toFixed(2); $('a-slider').value = a;
+    updateVisibility(); recompute('angle');
+});
+setupSeg('seg-shape', 'shape', (prev, next) => {
+    if (next === 'cerchio' && num('n-val') < 12) { const nn = $('panel-type').value === 'classico' ? Math.max(12, Math.ceil(360 / Math.max(num('maxa-val'), 1))) : 30; $('n-val').value = nn; $('n-slider').value = nn; }
+    updateVisibility(); recompute(next === 'cerchio' ? 'base' : 'angle');
+});
+setupSeg('seg-mount', 'mount', (prev, next) => {
+    if (next === 'rialzata' && num('baseh-val') < 20) { $('baseh-val').value = 50; $('baseh-slider').value = 50; }
+    if (next === 'terra' && num('baseh-val') > 30) { $('baseh-val').value = 10; $('baseh-slider').value = 10; }
+    updateVisibility(); recompute('base');
+});
+$('curve-mode').addEventListener('change', () => recompute('base'));
+$('preset').addEventListener('change', () => { applyPreset($('preset').value); recompute('base'); });
+$('wood').addEventListener('change', () => recompute('base'));
+function bindPair(sl, val, src) {
+    if (sl) $(sl).addEventListener('input', () => { $(val).value = $(sl).value; recompute(src); });
+    $(val).addEventListener('input', () => { if (sl) $(sl).value = $(val).value; recompute(src); });
+}
+bindPair('n-slider', 'n-val', 'base'); bindPair('m-slider', 'm-val', 'base'); bindPair('t-slider', 't-val', 'base');
+bindPair('a-slider', 'a-val', 'angle'); bindPair('c-slider', 'c-val', 'chord'); bindPair('r-slider', 'r-val', 'radius');
+bindPair('baseh-slider', 'baseh-val', 'base'); bindPair('hangh-slider', 'hangh-val', 'base');
+['maxa-val', 'minr-val', 'barh-val', 'pts-val'].forEach(id => bindPair(null, id, 'base'));
+['w-val', 'h-val'].forEach(id => $(id).addEventListener('input', () => { matchPreset(); recompute('base'); }));
+
+const CURVO_IDS = ['panel-type', 'shape', 'curve-mode', 'mount', 'w-val', 'h-val', 'n-val', 'm-val', 't-val', 'a-val', 'maxa-val', 'minr-val', 'baseh-val', 'hangh-val', 'barh-val', 'pts-val'];
+function saveCurvo() { const s = {}; CURVO_IDS.forEach(id => s[id] = $(id).value); s.wood = $('wood').checked; s.preset = $('preset').value; store.set('lpt-curvo', s); }
+function loadCurvo() {
+    const s = store.get('lpt-curvo', null);
+    if (!s) { fillPresets('classico', 'c50x50'); return; }
+    fillPresets(s['panel-type'] || 'classico', s.preset);
+    CURVO_IDS.forEach(id => { if (s[id] !== undefined) $(id).value = s[id]; });
+    $('wood').checked = s.wood !== false;
+    [['n-slider', 'n-val'], ['m-slider', 'm-val'], ['t-slider', 't-val'], ['a-slider', 'a-val'], ['baseh-slider', 'baseh-val'], ['hangh-slider', 'hangh-val']].forEach(([sl, v]) => $(sl).value = $(v).value);
+}
+
+// =====================================================================
+//  MULTI-FACCIA
+// =====================================================================
+const MODULES_ALL = [...PRESETS.classico, ...PRESETS.flessibile].filter(p => p.id !== 'custom');
+let faces = [], multiModule = 'c50x50', faceSeq = 1;
+const newFace = (o = {}) => Object.assign({ id: faceSeq++, name: '', w: 2, h: 1, mount: 'appeso', quota: 300, orient: 'verticale', turn: 0, curve: 0 }, o);
+const MULTI_PRESETS = {
+    dritto: () => [newFace({ w: 4, h: 2.5, mount: 'rialzata', quota: 50 })],
+    L: () => [newFace({ w: 3, h: 2, mount: 'rialzata', quota: 50 }), newFace({ w: 2, h: 2, mount: 'rialzata', quota: 50, turn: 90 })],
+    U: () => [newFace({ w: 2, h: 2, mount: 'rialzata', quota: 50 }), newFace({ w: 4, h: 2, mount: 'rialzata', quota: 50, turn: 90 }), newFace({ w: 2, h: 2, mount: 'rialzata', quota: 50, turn: 90 })],
+    anello: () => [newFace({ w: 2, h: 1 }), newFace({ w: 4, h: 1, turn: 90 }), newFace({ w: 2, h: 1, turn: 90 }), newFace({ w: 4, h: 1, turn: 90 })],
+    fascia: () => [newFace({ w: 8, h: 0.5, quota: 350 })],
+    soffitto: () => [newFace({ w: 4, h: 3, orient: 'orizzontale', quota: 400 })]
+};
+function multiPreset(k) { faces = MULTI_PRESETS[k](); renameFaces(); renderMulti(true); }
+function renameFaces() { faces.forEach((f, i) => { if (!f.name || /^Ledwall \d+$/.test(f.name)) f.name = `Ledwall ${i + 1}`; }); }
+function addFace() { const lastF = faces[faces.length - 1] || {}; faces.push(newFace({ mount: lastF.mount || 'appeso', quota: lastF.quota ?? 300, h: lastF.h || 1, w: 3 })); renameFaces(); renderMulti(true); }
+function removeFace(id) { faces = faces.filter(f => f.id !== id); faces.forEach((f, i) => { if (/^Ledwall \d+$/.test(f.name)) f.name = `Ledwall ${i + 1}`; }); renderMulti(true); }
+function moduleSpec() { return MODULES_ALL.find(m => m.id === multiModule) || MODULES_ALL[0]; }
+
+function faceCalc(f) {
+    const md = moduleSpec();
+    const cols = Math.ceil(f.w * 100 / md.w - 1e-6), rows = Math.ceil(f.h * 100 / md.h - 1e-6);
+    const exact = Math.abs(cols * md.w - f.w * 100) < 0.5 && Math.abs(rows * md.h - f.h * 100) < 0.5;
+    const panels = cols * rows, mArea = md.w * md.h / 10000, area = panels * mArea, wCm = cols * md.w, hCm = rows * md.h;
+    const hanging = f.mount === 'appeso';
+    return { cols, rows, panels, exact, area, wCm, hCm, hanging, hc: hanging ? hangCalc(panels, mArea, wCm) : null, portata: portata(area) };
+}
+const quotaLabel = f => f.mount === 'appeso' ? (f.orient === 'orizzontale' ? 'Quota piano (cm)' : 'Bordo inf. da terra (cm)') : (f.mount === 'rialzata' ? 'Altezza base (cm)' : 'Piedini (cm)');
+
+function renderMulti(rebuild) {
+    if (rebuild) {
+        $('faces').innerHTML = faces.map((f, i) => `
+        <div class="face-card" data-id="${f.id}">
+            <div class="face-head">
+                <input type="text" value="${esc(f.name)}" data-f="name">
+                ${faces.length > 1 ? `<button class="btn-remove" onclick="removeFace(${f.id})">Rimuovi</button>` : ''}
+            </div>
+            <div class="face-grid">
+                <div><label>Larghezza (m)</label><input type="number" step="0.5" min="0.5" value="${f.w}" data-f="w"></div>
+                <div><label>${f.orient === 'orizzontale' ? 'Profondità (m)' : 'Altezza (m)'}</label><input type="number" step="0.5" min="0.5" value="${f.h}" data-f="h"></div>
+                <div><label>Montaggio</label><select data-f="mount">
+                    <option value="appeso" ${f.mount === 'appeso' ? 'selected' : ''}>Appeso</option>
+                    <option value="rialzata" ${f.mount === 'rialzata' ? 'selected' : ''}>Base rialzata</option>
+                    <option value="terra" ${f.mount === 'terra' ? 'selected' : ''}>A terra</option></select></div>
+                <div><label class="ql">${quotaLabel(f)}</label><input type="number" step="5" min="0" value="${f.quota}" data-f="quota"></div>
+                <div><label>Orientamento</label><select data-f="orient">
+                    <option value="verticale" ${f.orient === 'verticale' ? 'selected' : ''}>Verticale</option>
+                    <option value="orizzontale" ${f.orient === 'orizzontale' ? 'selected' : ''}>Orizzontale (piano)</option></select></div>
+                <div><label>Angolo vs prec. (°)</label><input type="number" step="5" value="${f.turn}" data-f="turn" ${i === 0 ? 'disabled title="Prima faccia"' : ''}></div>
+                <div><label>Curvatura (° tot.)</label><input type="number" step="5" value="${f.curve}" data-f="curve" ${f.orient === 'orizzontale' ? 'disabled' : ''}></div>
+                <div style="display:flex;align-items:flex-end;"><span style="font-size:11px;color:var(--text-dim)" class="fmod"></span></div>
+            </div>
+            <div class="face-stats"></div>
+        </div>`).join('');
+        $('faces').querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+            const f = faces.find(x => x.id === +el.closest('.face-card').dataset.id);
+            const k = el.dataset.f;
+            f[k] = (k === 'name' || k === 'mount' || k === 'orient') ? el.value : (parseFloat(el.value) || 0);
+            if (k === 'mount' || k === 'orient') { if (k === 'mount') f.quota = f.mount === 'appeso' ? 300 : (f.mount === 'rialzata' ? 50 : 10); renderMulti(true); }
+            else renderMulti(false);
+        }));
+    }
+    let T = { panels: 0, staffe: 0, cavi: 0, kgPan: 0, kgSt: 0, kgCa: 0, tot: 0, area: 0, ground: 0 };
+    const warns = [];
+    faces.forEach(f => {
+        const c = faceCalc(f), card = $('faces').querySelector(`[data-id="${f.id}"]`);
+        T.area += c.area; T.panels += c.panels;
+        if (c.hanging) { T.staffe += c.hc.staffe; T.cavi += c.hc.cavi; T.kgPan += c.hc.kgPan; T.kgSt += c.hc.kgSt; T.kgCa += c.hc.kgCa; T.tot += c.hc.tot; }
+        else T.ground += c.portata;
+        if (!c.exact) warns.push(`⚠️ ${esc(f.name)}: ${f.w}×${f.h} m non è multiplo del modulo – calcolato su ${c.cols}×${c.rows} moduli (${fx(c.wCm / 100, 2)}×${fx(c.hCm / 100, 2)} m).`);
+        if (f.orient === 'orizzontale' && c.hanging) warns.push(`ℹ️ ${esc(f.name)}: ledwall orizzontale appeso – serve telaio portante e appendimento su più punti distribuiti.`);
+        if (card) {
+            card.querySelector('.fmod').innerText = `${c.cols}×${c.rows} moduli`;
+            card.querySelector('.face-stats').innerHTML = c.hanging
+                ? `<span>Pannelli <b>${c.panels}</b></span><span>Staffe <b>${c.hc.staffe}</b></span><span>Cavi <b>${c.hc.cavi}</b></span><span>${it(c.area)} m²</span><span>Peso <b style="color:var(--accent-safe)">${it(c.hc.tot, 1)} kg</b></span>`
+                : `<span>Pannelli <b>${c.panels}</b></span><span>${it(c.area)} m²</span><span>Portata base <b style="color:var(--accent-safe)">${c.portata} kg</b></span>`;
+        }
+    });
+    const cap = Math.ceil(T.tot * (1 + S.margine / 100) - 1e-9), el = elecCalc(T.area);
+    const si = (l, v, col) => `<div class="sum-item"><span>${l}</span><strong style="color:${col || '#fff'}">${v}</strong></div>`;
+    $('multi-sum').innerHTML = si('Pannelli totali', T.panels) + si('Superficie', it(T.area) + ' m²') + si('Staffe (appeso)', T.staffe) + si('Cavi (appeso)', T.cavi)
+        + si('Peso appeso', it(T.tot, 1) + ' kg', 'var(--accent-safe)') + si(`Margine +${S.margine}%`, it(T.tot * S.margine / 100, 1) + ' kg')
+        + (T.ground ? si('Portata basi (a terra)', T.ground + ' kg', 'var(--accent-warn)') : '')
+        + si('Energia', `${it(el.kw)} kW`, 'var(--accent-blue)') + si('Prese', el.n32 ? `${el.n32} × 32 A` : `${el.n16} × 16 A`, 'var(--accent-blue)');
+    $('multi-cap').innerText = cap + ' kg';
+    const chain = chainGeom();
+    if (faces.length > 1 && chain.closed) warns.push('✅ Configurazione ad anello chiuso.');
+    $('multi-warn').innerHTML = warns.map(w => `<div>${w}</div>`).join(''); $('multi-warn').classList.toggle('hidden', !warns.length);
+    $('multi-plan').innerHTML = svgChainPlan(chain, DARK, 700, 360);
+    $('multi-elev').innerHTML = svgDevElev(DARK, 700, 300);
+    store.set('lpt-multi', { faces, multiModule });
+    if ($('page-scheda').classList.contains('active')) buildSheet();
+}
+$('mp-preset').innerHTML = MODULES_ALL.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+$('mp-preset').addEventListener('change', () => { multiModule = $('mp-preset').value; renderMulti(false); });
+
+// ---------- Geometria catena di facce ----------
+function chainGeom() {
+    let x = 0, y = 0, h = 0; const out = [];
+    faces.forEach((f, i) => {
+        if (i > 0) h += (f.turn || 0) * Math.PI / 180;
+        const c = faceCalc(f), L = c.wCm;
+        const th = f.orient === 'orizzontale' ? 0 : (f.curve || 0) * Math.PI / 180;
+        const k = Math.abs(th) > 1e-4 ? 24 : 1;
+        const pts = [{ x, y }], norms = [];
+        for (let j = 0; j < k; j++) { const a = h + th * (j + 0.5) / k; x += (L / k) * Math.cos(a); y += (L / k) * Math.sin(a); pts.push({ x, y }); norms.push(a + Math.PI / 2); }
+        h += th;
+        const depth = f.orient === 'orizzontale' ? c.hCm : 10;
+        const rear = pts.map((p, j) => { const n = norms[Math.min(j, norms.length - 1)]; return { x: p.x + depth * Math.cos(n), y: p.y + depth * Math.sin(n) }; });
+        out.push({ f, c, pts, rear, norms });
+    });
+    const allP = out.flatMap(o => [...o.pts, ...o.rear]);
+    const first = out[0]?.pts[0], lastP = out[out.length - 1]?.pts.slice(-1)[0];
+    return { faces: out, all: allP, closed: !!(first && lastP && Math.hypot(first.x - lastP.x, first.y - lastP.y) < 5) };
+}
+const DARK = { bg: '#08090c', led: '#00ff88', cab: '#232733', cabS: '#383e52', text: '#cfd3e0', dim: '#8e92a4', hor: 'rgba(0,255,136,0.18)', wood: '#2a2418', woodS: '#8a6d3b', truss: '#6b7186', red: '#ff4757', ground: '#555b70' };
+const LIGHT = { bg: '#ffffff', led: '#12a8e6', cab: '#5b606b', cabS: '#3d414a', text: '#222', dim: '#666', hor: 'rgba(18,168,230,0.18)', wood: '#ead9b5', woodS: '#b8955a', truss: '#9aa0ab', red: '#d92b2b', ground: '#888' };
+
+function svgChainPlan(chain, T, W, H) {
+    if (!chain.faces.length) return '';
+    const xs = chain.all.map(p => p.x), ys = chain.all.map(p => p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const pad = 50, s = Math.min((W - 2 * pad) / Math.max(maxX - minX, 1), (H - 2 * pad) / Math.max(maxY - minY, 1));
+    const ox = (W - (maxX - minX) * s) / 2 - minX * s, oy = (H - (maxY - minY) * s) / 2 - minY * s;
+    const P = p => `${(p.x * s + ox).toFixed(1)},${(p.y * s + oy).toFixed(1)}`;
+    let g = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${T.bg}"/>`;
+    chain.faces.forEach(o => {
+        const poly = [...o.pts, ...[...o.rear].reverse()].map(P).join(' ');
+        if (o.f.orient === 'orizzontale') g += `<polygon points="${poly}" fill="${T.hor}" stroke="${T.led}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+        else { g += `<polygon points="${poly}" fill="${T.cab}" stroke="${T.cabS}" stroke-width="1"/>`; g += `<polyline points="${o.pts.map(P).join(' ')}" fill="none" stroke="${T.led}" stroke-width="4" stroke-linejoin="round"/>`; }
+        const mid = o.pts[Math.floor(o.pts.length / 2)], mid2 = o.pts.length > 2 ? mid : { x: (o.pts[0].x + o.pts[1].x) / 2, y: (o.pts[0].y + o.pts[1].y) / 2 };
+        const n = o.norms[Math.floor(o.norms.length / 2)], off = o.f.orient === 'orizzontale' ? -(o.c.hCm / 2) * s : 20;
+        const lx = mid2.x * s + ox - Math.cos(n) * (o.f.orient === 'orizzontale' ? off : off), ly = mid2.y * s + oy - Math.sin(n) * (o.f.orient === 'orizzontale' ? off : off);
+        const nx = -Math.cos(n), anc = o.f.orient === 'orizzontale' ? 'middle' : (nx > 0.5 ? 'start' : (nx < -0.5 ? 'end' : 'middle'));
+        g += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" fill="${T.text}" font-size="12" font-weight="bold" text-anchor="${anc}" font-family="Segoe UI,Arial">${esc(o.f.name)}</text>`;
+        g += `<text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" fill="${T.dim}" font-size="10.5" text-anchor="${anc}" font-family="Segoe UI,Arial">${fx(o.c.wCm / 100, 2)}×${fx(o.c.hCm / 100, 2)} m${o.f.orient === 'orizzontale' ? ' · orizz.' : ''}</text>`;
+    });
+    const p0 = chain.faces[0].pts[0];
+    g += `<circle cx="${(p0.x * s + ox).toFixed(1)}" cy="${(p0.y * s + oy).toFixed(1)}" r="4" fill="${T.red}"/>`;
+    return g + '</svg>';
+}
+function svgDevElev(T, W, H) {
+    if (!faces.length) return '';
+    const cs = faces.map(faceCalc), gap = 40;
+    const totW = cs.reduce((s, c) => s + c.wCm, 0) + gap * (faces.length - 1);
+    const tops = faces.map((f, i) => f.quota + (f.orient === 'orizzontale' ? 12 : cs[i].hCm) + (f.mount === 'appeso' ? 40 : 0));
+    const maxH = Math.max(...tops, 100);
+    const ground = H - 30, s = Math.min((W - 60) / totW, (ground - 30) / maxH);
+    let x = (W - totW * s) / 2;
+    let g = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${T.bg}"/>`;
+    g += `<line x1="10" y1="${ground}" x2="${W - 10}" y2="${ground}" stroke="${T.ground}" stroke-width="2"/>`;
+    faces.forEach((f, i) => {
+        const c = cs[i], w = c.wCm * s, hor = f.orient === 'orizzontale';
+        const hh = (hor ? 12 : c.hCm) * s, yB = ground - f.quota * s, yT = yB - hh;
+        if (f.mount === 'rialzata' && f.quota > 0) g += `<rect x="${x}" y="${yB}" width="${w}" height="${f.quota * s}" fill="${T.wood}" stroke="${T.woodS}"/>`;
+        if (f.mount === 'terra' && f.quota > 0) { g += `<rect x="${x}" y="${yB}" width="${Math.max(4, 15 * s)}" height="${f.quota * s}" fill="${T.cab}"/><rect x="${x + w - Math.max(4, 15 * s)}" y="${yB}" width="${Math.max(4, 15 * s)}" height="${f.quota * s}" fill="${T.cab}"/>`; }
+        if (f.mount === 'appeso') {
+            g += `<rect x="${x - 4}" y="${yT - 30 * s - 6}" width="${w + 8}" height="6" fill="${T.truss}"/>`;
+            const nSt = c.hc.staffe; for (let j = 0; j < nSt; j++) { const sx = x + (w * (j + 0.5)) / nSt; g += `<line x1="${sx}" y1="${yT - 30 * s}" x2="${sx}" y2="${yT}" stroke="${T.red}" stroke-width="1"/>`; }
+        }
+        g += `<rect x="${x}" y="${yT}" width="${w}" height="${hh}" fill="${hor ? T.hor : (T === DARK ? '#0c2a20' : '#dfe9f0')}" stroke="${T.led}" stroke-width="1.5"/>`;
+        if (!hor && c.rows > 1 && hh / c.rows > 3) for (let r = 1; r < c.rows; r++) g += `<line x1="${x}" y1="${yB - r * hh / c.rows}" x2="${x + w}" y2="${yB - r * hh / c.rows}" stroke="${T.led}" stroke-opacity="0.3"/>`;
+        if (!hor && w / c.cols > 3) for (let r = 1; r < c.cols; r++) g += `<line x1="${x + r * w / c.cols}" y1="${yT}" x2="${x + r * w / c.cols}" y2="${yB}" stroke="${T.led}" stroke-opacity="0.3"/>`;
+        g += `<text x="${x + w / 2}" y="${yT - (f.mount === 'appeso' ? 30 * s + 12 : 6)}" fill="${T.text}" font-size="11" font-weight="bold" text-anchor="middle" font-family="Segoe UI,Arial">${esc(f.name)}</text>`;
+        g += `<text x="${x + w / 2}" y="${ground + 16}" fill="${T.dim}" font-size="10" text-anchor="middle" font-family="Segoe UI,Arial">${fx(c.wCm / 100, 2)}×${fx(c.hCm / 100, 2)} m · h ${fx(f.quota, 0)} cm</text>`;
+        x += w + gap * s;
+    });
+    return g + '</svg>';
+}
+
+// ---------- Email multi (formato calcolatore pesi) ----------
+const ML = {
+    it: { subject: 'Calcolo pesi ledwall in appendimento', panels: 'Pannelli', bars: 'Staffe di sospensione', cables: 'Cavi', tot: 'Peso totale', all: 'Peso totale di tutti i ledwall',
+        safety: m => `Per motivi di sicurezza richiediamo una capacità di carico aggiuntiva di almeno il ${m}%, portando la capacità totale richiesta a:`,
+        min: 'Pertanto la capacità minima di portata richiesta è di circa', ground: 'Ledwall a terra / su base (non inclusi nel carico in appendimento)', gport: 'portata base',
+        foot: 'Nota: il calcolo comprende pannelli LED, staffe di sospensione e cavi. Non comprende eventuali strutture truss, motori, telai o accessori aggiuntivi.' },
+    en: { subject: 'Ledwall Rigging Weight Calculation Report', panels: 'Panels', bars: 'Hanging Bars', cables: 'Cables', tot: 'Total Weight', all: 'Total Weight of All Ledwalls',
+        safety: m => `For safety reasons, we require an additional load capacity of at least ${m}%, bringing the total required capacity to:`,
+        min: 'Therefore, the minimum required rigging capacity is approximately', ground: 'Ground-stacked / base-supported ledwalls (not included in rigging load)', gport: 'base load',
+        foot: 'Note: This calculation includes LED panels, suspension brackets, and cables. It does not include any additional truss structures, motors, frames, or extra accessories.' }
+};
+function multiEmailText(lang) {
+    const L = ML[lang], n = v => lang === 'it' ? it(v, 1) : (+v.toFixed(1)).toString();
+    let t = '', tot = 0; const parts = [], grounds = [];
+    faces.forEach(f => {
+        const c = faceCalc(f);
+        if (!c.hanging) { grounds.push(`${f.name} (${n(c.wCm / 100)}m x ${n(c.hCm / 100)}m): ${L.gport} ${c.portata} kg`); return; }
+        const h = c.hc;
+        t += `${f.name} (${n(c.wCm / 100)}m x ${n(c.hCm / 100)}m)\n${L.panels}: ${h.panels}\n${L.bars}: ${h.staffe}\n${L.cables}: ${h.cavi}\n`;
+        t += `${L.tot}: ${n(h.kgPan)} kg (${L.panels}) + ${n(h.kgSt)} kg (${L.bars}) + ${n(h.kgCa)} kg (${L.cables}) = ${n(h.tot)} kg\n\n`;
+        parts.push(`${n(h.tot)} kg (${f.name})`); tot += h.tot;
+    });
+    if (parts.length) {
+        const cap = Math.ceil(tot * (1 + S.margine / 100) - 1e-9);
+        t += `${L.all}:\n${parts.join(' + ')} = ${n(tot)} kg\n\n${L.safety(S.margine)}\n\n${n(tot)} kg + ${S.margine}% = ${n(tot * (1 + S.margine / 100))} kg\n\n${L.min} ${cap} kg.\n\n`;
+    }
+    if (grounds.length) t += `${L.ground}:\n${grounds.join('\n')}\n\n`;
+    return t + L.foot;
+}
+function openMultiEmail() { $('email-text').value = multiEmailText($('mail-lang').value); $('email-modal').style.display = 'block'; }
+function closeModal() { $('email-modal').style.display = 'none'; }
+function openMailClient() { const l = $('mail-lang').value; location.href = `mailto:?subject=${encodeURIComponent(ML[l].subject)}&body=${encodeURIComponent(multiEmailText(l))}`; }
+setupSeg('seg-lang', 'mail-lang', () => { $('email-text').value = multiEmailText($('mail-lang').value); });
+
+// =====================================================================
+//  SCHEDA TECNICA
+// =====================================================================
+const SH_IDS = ['sh-cliente', 'sh-evento', 'sh-stand', 'sh-data', 'sh-struct', 'sh-n16', 'sh-n32', 'sh-note'];
+function sheetModel() {
+    const src = $('sh-src').value, items = [];
+    let curveInfo = null, single = null;
+    if (src === 'curvo' && last) {
+        const { P, G, M, R, jointDeg, theta } = last;
+        const curved = theta > 1e-6;
+        const it0 = { name: 'Ledwall', wCm: M.L, hCm: M.H, area: M.area, hanging: P.mount === 'appeso', hc: M.hc, portata: M.portata, mount: P.mount, circle: G.isCircle };
+        it0.depth = G.isCircle ? null : Math.max(S.minDepth, Math.ceil(curved ? G.h_tot : 0));
+        it0.ab = G.isCircle ? null : Math.round((curved ? Math.ceil(G.c1) : M.L) + S.tolW);
+        it0.bc = Math.round(M.H + S.tolH);
+        items.push(it0); single = last;
+        if (curved) curveInfo = { tipo: P.type, forma: G.isCircle ? (P.concave ? 'Cerchio 360° – LED interno' : 'Cerchio 360° – LED esterno') : (P.concave ? 'Curvo concavo' : 'Curvo convesso'),
+            R, c1: G.c1, hTot: G.h_tot, sag: G.h_arc, joint: P.type === 'classico' ? jointDeg : null, total: last.totalDeg, footprint: G.footprint, dLed: G.dLed };
+    } else if (src === 'multi') {
+        faces.forEach(f => {
+            const c = faceCalc(f);
+            items.push({ name: f.name, wCm: c.wCm, hCm: c.hCm, area: c.area, hanging: c.hanging, hc: c.hc, portata: c.portata, mount: f.mount, orient: f.orient,
+                depth: S.minDepth, ab: Math.round(c.wCm + S.tolW), bc: Math.round(c.hCm + S.tolH) });
+        });
+    }
+    const area = items.reduce((s, i) => s + i.area, 0);
+    const el = elecCalc(area);
+    const o16 = $('sh-n16').value, o32 = $('sh-n32').value;
+    if (o16 !== '' || o32 !== '') { el.n16 = o16 === '' ? 0 : +o16; el.n32 = o32 === '' ? 0 : +o32; }
+    return { src, items, area, el, curveInfo, single, hanging: items.filter(i => i.hanging), ground: items.filter(i => !i.hanging) };
+}
+
+function svgFront(it0, T, W = 420, H = 300, cols) {
+    // Prospetto con foro A-B-C, base di supporto e spalle (o americana se appeso)
+    const hang = it0.hanging;
+    const wC = it0.wCm, hC = it0.hCm, baseH = hang ? 0 : 40, sp = hang ? 0 : 12;
+    const s = Math.min((W - 210) / (wC + 2 * sp), (H - 90) / (hC + baseH + (hang ? 60 : 10)));
+    const w = wC * s, h = hC * s, x0 = (W - w) / 2, yB = H - 40 - baseH * s, yT = yB - h;
+    let g = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial">`;
+    if (!hang) {
+        g += `<rect x="${x0 - sp * s}" y="${yB}" width="${w + 2 * sp * s}" height="${baseH * s}" fill="${T.wood}" stroke="${T.woodS}"/>`;
+        g += `<rect x="${x0 - sp * s}" y="${yT - 6}" width="${sp * s}" height="${h + 6}" fill="${T.wood}" stroke="${T.woodS}"/>`;
+        g += `<rect x="${x0 + w}" y="${yT - 6}" width="${sp * s}" height="${h + 6}" fill="${T.wood}" stroke="${T.woodS}"/>`;
+        g += `<text x="${x0 + w / 2}" y="${yB + baseH * s / 2 + 4}" font-size="11" text-anchor="middle" fill="#6b5326">Base di supporto</text>`;
+        g += `<text x="${x0 - sp * s - 6}" y="${yT + h / 2}" font-size="10" text-anchor="end" fill="#6b5326">Spalle laterali</text>`;
+        g += `<text x="${x0 - sp * s - 6}" y="${yT + h / 2 + 12}" font-size="10" text-anchor="end" fill="#6b5326">di fissaggio</text>`;
+    } else {
+        const ty = yT - 50;
+        g += `<rect x="${x0 - 20}" y="${ty}" width="${w + 40}" height="16" fill="none" stroke="${T.truss}" stroke-width="2"/>`;
+        for (let xx = x0 - 20; xx < x0 + w + 20; xx += 16) g += `<line x1="${xx}" y1="${ty}" x2="${xx + 16}" y2="${ty + 16}" stroke="${T.truss}"/>`;
+        g += `<text x="${x0 + w / 2}" y="${ty - 6}" font-size="11" text-anchor="middle" fill="${T.dim}">Americana motorizzata</text>`;
+        const n = it0.hc.staffe;
+        for (let j = 0; j < n; j++) { const sx = x0 + w * (j + 0.5) / n; g += `<line x1="${sx}" y1="${ty + 16}" x2="${sx}" y2="${yT}" stroke="${T.red}" stroke-width="1"/>`; }
+        g += `<rect x="${x0}" y="${yT - 5}" width="${w}" height="5" fill="${T.cabS}"/>`;
+    }
+    g += `<rect x="${x0}" y="${yT}" width="${w}" height="${h}" fill="#4b505b" stroke="#2c2f36" stroke-width="1.5"/>`;
+    const cl = cols && cols.length ? cols : null;
+    if (cl) cl.forEach(cx => g += `<line x1="${x0 + cx * w}" y1="${yT}" x2="${x0 + cx * w}" y2="${yT + h}" stroke="#6d7380" stroke-width="0.8"/>`);
+    g += `<rect x="${x0 + 6}" y="${yT + 6}" width="${w - 12}" height="${h - 12}" fill="none" stroke="#6d7380" stroke-width="0.6"/>`;
+    if (!hang) {
+        [['A', x0, yB, -12, 14], ['B', x0 + w, yB, 6, 14], ['C', x0 + w, yT, 6, -4]].forEach(([l, x, y, dx, dy]) => {
+            g += `<circle cx="${x}" cy="${y}" r="3.2" fill="#111"/><text x="${x + dx}" y="${y + dy}" font-size="13" font-weight="bold" fill="#111">${l}</text>`;
+        });
+        g += `<line x1="${x0}" y1="${yB + baseH * s + 16}" x2="${x0 + w}" y2="${yB + baseH * s + 16}" stroke="${T.led}" stroke-width="1.2"/>`;
+        g += `<text x="${x0 + w / 2}" y="${yB + baseH * s + 30}" font-size="11" text-anchor="middle" fill="${T.led}" font-weight="bold">AB = ${it0.ab} cm</text>`;
+        g += `<line x1="${x0 + w + sp * s + 14}" y1="${yT}" x2="${x0 + w + sp * s + 14}" y2="${yB}" stroke="${T.led}" stroke-width="1.2"/>`;
+        g += `<text x="${x0 + w + sp * s + 20}" y="${(yT + yB) / 2 + 4}" font-size="11" fill="${T.led}" font-weight="bold">BC = ${it0.bc} cm</text>`;
+    } else {
+        g += `<text x="${x0 + w / 2}" y="${yB + 18}" font-size="11" text-anchor="middle" fill="${T.led}" font-weight="bold">${fx(it0.wCm, 0)} × ${fx(it0.hCm, 0)} cm</text>`;
+    }
+    return g + '</svg>';
+}
+function svgPlanSingle(D, T, W = 420, H = 140) {
+    const { G } = D;
+    let g = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial">`;
+    const allX = [...G.front.map(p => p.x), ...G.rearAll.map(p => p.x)], allY = [...G.front.map(p => p.y), ...G.rearAll.map(p => p.y)];
+    let minX = Math.min(...allX), maxX = Math.max(...allX), minY = Math.min(...allY), maxY = G.isCircle ? Math.max(...allY) : minY + Math.max(G.h_tot, S.minDepth);
+    const s = Math.min((W - 60) / (maxX - minX), (H - 40) / (maxY - minY));
+    const ox = (W - (maxX - minX) * s) / 2 - minX * s, oy = 24 - minY * s;
+    const P = p => `${(p.x * s + ox).toFixed(1)},${(p.y * s + oy).toFixed(1)}`;
+    if (!G.isCircle) g += `<rect x="${minX * s + ox}" y="${minY * s + oy}" width="${(maxX - minX) * s}" height="${(maxY - minY) * s}" fill="${T.wood}" stroke="${T.woodS}"/>`;
+    G.modules.forEach(m => { g += `<polygon points="${[...m.f, ...[...m.r].reverse()].map(P).join(' ')}" fill="${T.cab}" stroke="${T.cabS}" stroke-width="0.8"/>`; });
+    g += `<polyline points="${G.front.map(P).join(' ')}" fill="none" stroke="${T.led}" stroke-width="3"/>`;
+    g += `<text x="${W / 2}" y="${H - 4}" font-size="11" text-anchor="middle" fill="${T.dim}">${G.isCircle ? 'Pianta – ingombro Ø ' + fx(G.footprint, 0) + ' cm' : 'Base di supporto (vista dall\'alto)'}</text>`;
+    return g + '</svg>';
+}
+
+function buildSheet() {
+    const M = sheetModel();
+    const v = id => esc($(id).value.trim());
+    const struct = $('sh-struct').value, photos = $('sh-photos').checked, showCurve = $('sh-curve').checked;
+    const allHang = M.items.length && M.hanging.length === M.items.length;
+    const info = $('sh-src-info');
+    info.innerHTML = M.items.length ? `${M.items.length} ledwall · ${it(M.area)} m² · ${M.hanging.length ? M.hanging.length + ' appesi' : ''}${M.hanging.length && M.ground.length ? ' · ' : ''}${M.ground.length ? M.ground.length + ' a terra/su base' : ''} · <button class="link-btn" onclick="go('${M.src}')">modifica dati</button>` : 'Nessun dato.';
+    const cb = on => `<span class="cb">${on ? '✕' : ''}</span>`;
+    const ref = [['Cliente', v('sh-cliente')], ['Fiera / Evento', v('sh-evento')], ['Stand', v('sh-stand')], ['Data', $('sh-data').value ? new Date($('sh-data').value).toLocaleDateString('it-IT') : '']].filter(r => r[1]);
+    const refHtml = ref.length ? `<div class="ref">${ref.map(r => `<b>${r[0]}:</b> ${r[1]}`).join(' &nbsp;·&nbsp; ')}</div>` : '';
+    const pages = [];
+    let pn = 0;
+    const page = (html, cls = '') => pages.push(`<div class="sp ${cls}">${html}<div class="pagenum">${++pn} di __TOT__</div></div>`);
+    const frame = html => `<div class="frame"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="inner">${html}</div>`;
+    const dims = M.items.map(i => i.hanging && M.items.length === 1 ? '' : '').join('');
+
+    // ---- PAGINA 1 ----
+    let p1 = `<img class="logo-c" src="img/logo.png" alt="">
+        <h2>INDICAZIONI TECNICHE LEDWALL${allHang ? ' IN APPENDIMENTO' : ''}</h2>
+        <div class="sub">Energia elettrica ed indicazioni strutturali</div>
+        ${refHtml}
+        <p>Su questa scheda troverai le indicazioni e le richieste a tuo carico necessarie per il corretto montaggio e il funzionamento del tuo Ledwall.</p>
+        <p>Ti preghiamo di leggerla attentamente, <u><b>condividerla con eventuali altri fornitori coinvolti nell'allestimento</b></u> e rivolgerti a noi se qualcosa non fosse chiaro.</p>
+        <h4>Energia elettrica (energia elettrica e relative prese a tuo carico)</h4>
+        <p>Il Ledwall consuma al massimo ${S.wPerM2} watt per metro quadro, quindi nel tuo caso:</p>
+        <p style="margin:0">Metri quadri totali: <span class="fill">${it(M.area)} mq</span><br>Consumo totale: <span class="fill">${it(M.el.kw)} kW</span></p>
+        <p style="margin:4mm 0 1mm">Da fornire mediante:</p>
+        <div>${cb(M.el.n16 > 0)}Numero <span class="fill" style="min-width:12mm">${M.el.n16 || ''}</span> prese industriali 16 A Blu monofase (220v) <u>su linee elettriche separate</u></div>
+        <div style="margin-top:1.5mm">${cb(M.el.n32 > 0)}Numero <span class="fill" style="min-width:12mm">${M.el.n32 || ''}</span> prese industriali 32 A Rossa pentapolare trifase (380v) <u>dedicate al ledwall</u></div>`;
+    if (M.hanging.length) {
+        p1 += `<div class="imp">IMPORTANTE:</div><ul>
+            <li>Le <b>prese</b> devono essere collocate <b>sull'americana</b>;</li>
+            <li>Il <b>quadro elettrico</b> deve essere predisposto <u><b>a terra in posizione accessibile</b></u> (in prossimità del quadro predisporremo anche la regia ledwall);</li>
+            <li>Si raccomanda la predisposizione di un <b>quadro elettrico dedicato al ledwall</b>.</li></ul>`;
+    } else p1 += `<p style="margin-top:3mm">Si raccomanda la predisposizione di un quadro elettrico dedicato al ledwall.</p>`;
+    p1 += `<h4>Indicazioni strutturali per il montaggio</h4>`;
+    if (allHang) {
+        p1 += `<p style="margin:0 0 2mm"><b>Dimensioni Ledwall:</b></p>` + M.items.map(i => `<div class="kv"><span>${esc(i.name)}${i.orient === 'orizzontale' ? ' (orizzontale)' : ''}</span><b>${fx(i.wCm, 0)} × ${fx(i.hCm, 0)} cm · ${it(i.area)} mq</b></div>`).join('')
+            + `<p style="margin-top:3mm">Calcolo dei pesi e capacità di portata richiesta alla pagina seguente.</p>`;
+    } else {
+        p1 += `<div>${cb(struct === 'nessuna')}non è necessaria alcuna predisposizione da parte tua</div>
+            <div style="margin-top:2mm">${cb(struct === 'necessaria')}è necessario che tu predisponga una struttura per il montaggio (vedi allegati di seguito)</div>`;
+        if (M.hanging.length) p1 += `<div style="margin-top:2mm">${cb(true)}per i ledwall in appendimento è necessaria un'americana motorizzata (vedi calcolo pesi)</div>`;
+    }
+    page(p1);
+
+    // ---- PAGINA 2: base di supporto (ledwall a terra / su base) ----
+    if (M.ground.length) {
+        const single1 = M.single && M.ground.length === 1 && !M.single.G.isCircle ? M.single : null;
+        const i0 = M.ground[0];
+        let left = '', right = '';
+        const colsN = single1 ? projCols(single1.G, single1.P) : null;
+        let colFr = null;
+        if (single1 && colsN.length) { const [a, b] = projRange(single1.G, single1.P); colFr = colsN.slice(1).map(c => (c.x0 - a) / (b - a)); }
+        if (M.ground.length === 1) {
+            left = svgFront(i0, LIGHT, 420, 330, colFr);
+            right = `<div class="pill">Dimensioni Ledwall:</div>
+                <div class="kv"><span>Base (cm)</span><b>${fx(i0.wCm, 0)}</b></div><div class="kv"><span>Altezza (cm)</span><b>${fx(i0.hCm, 0)}</b></div>
+                <div class="pill">Base di supporto:</div>
+                ${i0.circle ? '' : `<div class="kv"><span>Profondità minima (cm)</span><b>${i0.depth}</b></div>`}
+                <div class="kv"><span>Portata peso (${S.led} kg/mq)</span><b>${i0.portata} kg</b></div>
+                ${i0.circle ? `<div class="pill">Ingombro in pianta:</div><div class="kv"><span>Diametro (cm)</span><b>${fx(M.curveInfo?.footprint, 0)}</b></div>`
+                    : `<div class="pill">Dimensioni foro per incasso ledwall:</div><div class="kv"><span>AB (cm)${M.curveInfo ? ' – in corda' : ''}</span><b>${i0.ab}</b></div><div class="kv"><span>BC (cm)</span><b>${i0.bc}</b></div>`}`;
+        } else {
+            left = `<table class="t"><tr><th>Ledwall</th><th>Base × Altezza (cm)</th><th>Prof. min.</th><th>Portata</th><th>Foro AB × BC</th></tr>
+                ${M.ground.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${fx(i.wCm, 0)} × ${fx(i.hCm, 0)}</td><td class="n">${i.depth} cm</td><td class="n">${i.portata} kg</td><td class="n">${i.ab} × ${i.bc}</td></tr>`).join('')}
+                <tr><th colspan="3">Totale</th><th class="n">${M.ground.reduce((s, i) => s + i.portata, 0)} kg</th><th></th></tr></table>`
+                + `<div style="margin-top:4mm">${svgFront(i0, LIGHT, 420, 260)}</div><p style="font-size:8.5pt;color:#666;text-align:center;margin:0">Schema tipo (${esc(i0.name)})</p>`;
+            right = `<div class="pill">Base di supporto:</div><div class="kv"><span>Portata peso</span><b>${S.led} kg/mq</b></div><div class="kv"><span>Profondità minima (cm)</span><b>${S.minDepth}</b></div>
+                <div class="pill">Foro per incasso:</div><div class="kv"><span>AB</span><b>base + ${S.tolW} cm</b></div><div class="kv"><span>BC</span><b>altezza + ${S.tolH} cm</b></div>`;
+        }
+        if (M.curveInfo && showCurve) {
+            const c = M.curveInfo;
+            right += `<div class="pill">Curvatura:</div><div class="kv"><span>Forma</span><b>${c.forma}</b></div>
+                <div class="kv"><span>Raggio</span><b>${isFinite(c.R) ? fx(c.R / 100, 2) + ' m' : '—'}</b></div>
+                ${c.joint !== null ? `<div class="kv"><span>Angolo snodo</span><b>${fx(c.joint, 1)}°</b></div>` : `<div class="kv"><span>Arco totale</span><b>${fx(c.total, 0)}°</b></div>`}
+                ${i0.circle ? '' : `<div class="kv"><span>Corda frontale</span><b>${fx(c.c1, 0)} cm</b></div><div class="kv"><span>Profondità curva + cabinet + safe</span><b>${fx(c.hTot, 0)} cm</b></div>`}`;
+        }
+        const extra = $('sh-note').value.trim();
+        right += `<div class="pill">Note generali:</div>
+            <p style="font-size:9.5pt;margin:0 0 2mm">- Si richiede preferibilmente la possibilità di accedere sul retro del ledwall nel caso in cui fossero necessari interventi</p>
+            <p style="font-size:9.5pt;margin:0 0 2mm">- Si richiede gentilmente che le prese elettriche siano collocate sul retro del ledwall</p>
+            ${extra ? `<p style="font-size:9.5pt;margin:0">- ${esc(extra).replace(/\n/g, '<br>- ')}</p>` : ''}`;
+        const plan = single1 ? `<div style="width:62%;margin:-2mm 0 0 auto">${svgPlanSingle(single1, LIGHT)}</div>`
+            : (M.src === 'multi' ? `<div style="width:62%;margin:-2mm 0 0 auto">${svgChainPlan(chainGeom(), LIGHT, 420, 150)}</div>` : (M.single ? `<div style="width:45%;margin:-2mm 0 0 auto">${svgPlanSingle(M.single, LIGHT, 300, 220)}</div>` : ''));
+        page(frame(`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4mm"><img class="logo-l" src="img/logo.png" alt="">${plan}</div>
+            <div class="p2grid"><div>${left}</div><div>${right}</div></div>`), 'framed');
+    }
+
+    // ---- PAGINA: calcolo pesi in appendimento ----
+    if (M.hanging.length) {
+        const T = M.hanging.reduce((a, i) => { ['panels', 'staffe', 'cavi', 'kgPan', 'kgSt', 'kgCa', 'tot'].forEach(k => a[k] = (a[k] || 0) + i.hc[k]); return a; }, {});
+        const cap = Math.ceil(T.tot * (1 + S.margine / 100) - 1e-9);
+        let h = `<img class="logo-l" src="img/logo.png" alt="" style="margin-bottom:4mm">`;
+        if (M.hanging.length > 1) {
+            h += `<p><b>Calcolo specifiche peso per ledwall:</b></p><table class="t"><tr><th>Ledwall</th><th>Dimensioni</th><th>Pannelli</th><th>Staffe</th><th>Cavi</th><th>Peso</th></tr>
+                ${M.hanging.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${fx(i.wCm, 0)} × ${fx(i.hCm, 0)} cm</td><td class="n">${i.hc.panels}</td><td class="n">${i.hc.staffe}</td><td class="n">${i.hc.cavi}</td><td class="n">${it(i.hc.tot, 1)} kg</td></tr>`).join('')}</table>`;
+        }
+        h += `<p style="margin-top:5mm"><b>Calcolo specifiche peso${M.hanging.length > 1 ? ' (totale)' : ''}:</b></p>
+            <div class="kv"><span>Numero pannelli</span><b>${T.panels}</b></div>
+            <div class="kv"><span>Numero di staffe di sospensione (1 ogni ${S.staffaPasso} cm di larghezza)</span><b>${T.staffe}</b></div>
+            <div class="kv"><span>Numero di cavi (${S.caviPerPannello} per ogni pannello)</span><b>${T.cavi}</b></div>
+            <p style="margin-top:5mm"><b>Peso totale:</b></p>
+            <div class="kv"><span>Pannelli (${S.led} kg/mq)</span><b>${it(T.kgPan, 1)} kg</b></div>
+            <div class="kv"><span>Staffe (${S.staffaKg} kg cad.)</span><b>${it(T.kgSt, 1)} kg</b></div>
+            <div class="kv"><span>Cavi (${S.cavoKg} kg cad.)</span><b>${it(T.kgCa, 1)} kg</b></div>
+            <div class="kv"><span><b>Peso complessivo</b></span><b>${it(T.tot, 1)} kg</b></div>
+            <div class="big-cap">Capacità di portata richiesta con margine di sicurezza (+${S.margine}%): <span class="fill">${cap} kg</span></div>
+            <div class="imp">IMPORTANTE:</div><ul>
+            <li>Si richiede che <b>l'americana</b> predisposta sia <b>motorizzata</b>;</li>
+            <li>Per consentire il nostro intervento per il montaggio e lo smontaggio del ledwall, <b>l'americana deve essere abbassata al nostro arrivo.</b></li></ul>
+            <p style="font-size:9pt;color:#555">Il calcolo comprende pannelli LED, staffe di sospensione e cavi. Non comprende eventuali strutture truss, motori, telai o accessori aggiuntivi.</p>`;
+        h += M.hanging.length === 1 ? `<div style="width:80%;margin:4mm auto 0">${svgFront(M.hanging[0], LIGHT, 420, 260)}</div>`
+            : `<div style="margin:3mm auto 0;width:78%">${svgDevElevLightHanging()}</div>`;
+        page(h);
+    }
+
+    // ---- PAGINE FOTO ----
+    if (M.ground.length && struct === 'necessaria' && photos) {
+        page(`<h2 style="margin-top:2mm">STRUTTURA CHE È NECESSARIO PREDISPORRE<br>A SOSTEGNO DEL LEDWALL</h2><div class="photo-title">BASE DI APPOGGIO</div>
+            <div class="photos"><img src="img/foto-base-1.jpg" alt=""><img src="img/foto-base-2.jpg" alt="" style="max-height:95mm"></div><img class="foot-logo" src="img/logo.png" alt="">`);
+        page(`<div class="photo-title" style="margin-top:4mm">SPALLE LATERALI DI ANCORAGGIO</div>
+            <div class="photos" style="flex-direction:row;justify-content:center;align-items:flex-start;gap:8mm"><img src="img/foto-spalle-1.jpg" alt="" style="max-width:75mm"><img src="img/foto-spalle-2.jpg" alt="" style="max-width:75mm;margin-top:40mm"></div><img class="foot-logo" src="img/logo.png" alt="">`);
+    }
+    $('sheet').innerHTML = pages.join('').replace(/__TOT__/g, pn);
+    const s = {}; SH_IDS.forEach(id => s[id] = $(id).value); s.photos = photos; s.curve = showCurve; store.set('lpt-sheet', s);
+}
+function svgDevElevLightHanging() { return svgDevElev(LIGHT, 700, 230); }
+
+SH_IDS.concat(['sh-photos', 'sh-curve']).forEach(id => $(id).addEventListener(['sh-struct', 'sh-photos', 'sh-curve'].includes(id) ? 'change' : 'input', buildSheet));
+setupSeg('seg-src', 'sh-src', buildSheet);
+
+// =====================================================================
+//  AVVIO
+// =====================================================================
+(function init() {
+    renderSettings(); paramStrip();
+    $('kg-show').innerText = S.led; $('mg-show').innerText = S.margine;
+    loadCurvo(); updateVisibility(); recompute('angle');
+    const mp = store.get('lpt-multi', null);
+    if (mp && mp.faces && mp.faces.length) { faces = mp.faces.map(f => newFace(f)); faces.forEach(f => f.id = faceSeq++); multiModule = mp.multiModule || 'c50x50'; }
+    else faces = MULTI_PRESETS.anello();
+    renameFaces(); $('mp-preset').value = multiModule; renderMulti(true);
+    const sh = store.get('lpt-sheet', null);
+    if (sh) { SH_IDS.forEach(id => { if (sh[id] !== undefined) $(id).value = sh[id]; }); $('sh-photos').checked = sh.photos !== false; $('sh-curve').checked = sh.curve !== false; }
+    go(location.hash.slice(1) || 'home');
+})();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW:', err)));
+}
+</script>
+</body>
+</html>
