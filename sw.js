@@ -1,7 +1,10 @@
-const CACHE_NAME = 'ledwall-tools-v4'; // v4: app unica (curvo, multi-faccia, schede tecniche)
+const CACHE_NAME = 'ledwall-tools-v5'; // v5: multilingua (UI IT/EN, documenti IT/EN/ES/FR/DE), file separati
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './style.css',
+  './i18n.js',
+  './app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

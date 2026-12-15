@@ -1,7 +1,7 @@
 {
-  "name": "Ledwall Pro Tools – Calcoli & Schede Tecniche",
+  "name": "Ledwall Pro Tools",
   "short_name": "Ledwall Tools",
-  "description": "Calcolo ledwall dritti, curvi, a cerchio e multi-faccia, pesi in appendimento e schede tecniche cliente",
+  "description": "Flat, curved, circular and multi-face ledwall calculator, rigging weights and customer technical sheets (IT/EN/ES/FR/DE)",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f1015",
