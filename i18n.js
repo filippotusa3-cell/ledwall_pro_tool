@@ -6,7 +6,7 @@
 // =====================================================================
 const UI = {
 it: {
-    'doc.title': 'Ledwall Pro Tools – Calcoli & Schede Tecniche',
+    'doc.title': 'Ledwall Pro Tools – Calcoli & Schede Tecniche', 'doc.titleLite': 'Ledwall Curve Calculator',
     'nav.home': '🏠 Home', 'nav.curvo': '◜◝ Dritto / Curvo / Cerchio', 'nav.multi': '⬚ Multi-faccia & Appendimento', 'nav.scheda': '📄 Scheda tecnica', 'nav.settings': '⚖️ Parametri',
     'toast': '✅ Testo copiato negli appunti!', 'copyfail': 'Copia non riuscita. Testo:', 'edit': 'modifica', 'apply': 'Applica', 'auto': ' (auto)',
     'doclang': 'Lingua documento cliente (email / scheda)',
@@ -126,7 +126,7 @@ it: {
     'eq.p1': 'Pannello 50×50', 'eq.p2': 'Pannello 50×100', 'eq.m2': '1 m² di ledwall', 'eq.hang': 'Appeso 1 m di larghezza', 'eq.pt': 'Max <b style="color:#fff">{0} kg</b> per punto di appendimento'
 },
 en: {
-    'doc.title': 'Ledwall Pro Tools – Calculations & Technical Sheets',
+    'doc.title': 'Ledwall Pro Tools – Calculations & Technical Sheets', 'doc.titleLite': 'Ledwall Curve Calculator',
     'nav.home': '🏠 Home', 'nav.curvo': '◜◝ Flat / Curved / Circle', 'nav.multi': '⬚ Multi-face & Rigging', 'nav.scheda': '📄 Technical sheet', 'nav.settings': '⚖️ Settings',
     'toast': '✅ Text copied to clipboard!', 'copyfail': 'Copy failed. Text:', 'edit': 'edit', 'apply': 'Apply', 'auto': ' (auto)',
     'doclang': 'Customer document language (email / sheet)',

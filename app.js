@@ -34,7 +34,7 @@ function applyI18n() {
     document.documentElement.lang = LANG;
     document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t(el.dataset.t));
     document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = t(el.dataset.tp));
-    document.title = t('doc.title');
+    document.title = LITE ? t('doc.titleLite') : t('doc.title');
     syncSeg('ui-lang', LANG);
 }
 function setLang(l) {
@@ -126,7 +126,11 @@ const portata = areaM2 => Math.ceil(areaM2 * S.led - 1e-9);
 // =====================================================================
 //  ROUTER
 // =====================================================================
+// Versione leggera (?lite): solo calcolatore dritto/curvo/cerchio + parametri, per chi non usa schede e multi-faccia
+const LITE = new URLSearchParams(location.search).has('lite');
+if (LITE) { document.body.classList.add('lite'); document.querySelector('.topbar .brand').textContent = 'Ledwall Curve Calculator'; }
 function go(page) {
+    if (LITE && !['curvo', 'settings'].includes(page)) page = 'curvo';
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === page));
     if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page);

@@ -24,3 +24,7 @@ Technical sheet → *Print / Save PDF* → choose "Save as PDF", A4, margins "No
 - `style.css` – styles
 - `sw.js`, `manifest.json` – offline app
 - `img/` – logos and structure photos used in the sheet
+
+## Light version (curve calculator only)
+For people who only need the flat / curved / circle calculator: **https://filippotusa3-cell.github.io/ledwall_pro_tool/?lite**
+(also reachable from https://filippotusa3-cell.github.io/Curve-Calculator/). Same engine and settings as the full tool, without multi-face and technical sheets.
