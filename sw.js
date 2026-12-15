@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ledwall-tools-v6'; // v6: modalità ?lite; v5: multilingua (UI IT/EN, documenti IT/EN/ES/FR/DE), file separati
+const CACHE_NAME = 'ledwall-tools-v7'; // v7: pixel map video; v6: modalità ?lite; v5: multilingua (UI IT/EN, documenti IT/EN/ES/FR/DE), file separati
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -63,12 +63,14 @@ $('ui-lang').querySelectorAll('button').forEach(b => b.addEventListener('click',
 const DEFAULTS = {
     led: 35, staffaPasso: 50, staffaKg: 7, caviPerPannello: 2, cavoKg: 1, margine: 20, maxPt: 90,
     wPerM2: 800, kw16: 2.5, max16: 3, kw32: 20,
-    minDepth: 35, tolW: 2, tolH: 1
+    minDepth: 35, tolW: 2, tolH: 1,
+    px26: 192, px28: 176, px29: 168, px18: 268, px6: 84
 };
 const SETTINGS_SCHEMA = [
     { title: 'st.g.w', items: [['led', 0.5], ['staffaPasso', 1], ['staffaKg', 0.5], ['caviPerPannello', 1], ['cavoKg', 0.1], ['margine', 1], ['maxPt', 1]] },
     { title: 'st.g.e', items: [['wPerM2', 10], ['kw16', 0.1], ['max16', 1], ['kw32', 0.5]] },
-    { title: 'st.g.n', items: [['minDepth', 1], ['tolW', 0.5], ['tolH', 0.5]] }
+    { title: 'st.g.n', items: [['minDepth', 1], ['tolW', 0.5], ['tolH', 0.5]] },
+    { title: 'st.g.v', items: [['px26', 1], ['px28', 1], ['px29', 1], ['px18', 1], ['px6', 1]] }
 ];
 let S = Object.assign({}, DEFAULTS, store.get('lpt-settings', {}));
 
@@ -94,7 +96,7 @@ function updateEq() {
 }
 function resetSettings() { S = Object.assign({}, DEFAULTS); store.set('lpt-settings', S); renderSettings(); onSettingsChange(); }
 function onSettingsChange() {
-    updateEq(); paramStrip();
+    updateEq(); paramStrip(); fillPitch();
     $('kg-show').innerText = S.led;
     recompute('base'); renderMulti(false);
 }
@@ -876,7 +878,7 @@ function openMailClient() { location.href = `mailto:?subject=${encodeURIComponen
 // =====================================================================
 //  SCHEDA TECNICA (lingua documento)
 // =====================================================================
-const SH_IDS = ['sh-cliente', 'sh-evento', 'sh-stand', 'sh-data', 'sh-struct', 'sh-n16', 'sh-n32', 'sh-note'];
+const SH_IDS = ['sh-cliente', 'sh-evento', 'sh-stand', 'sh-data', 'sh-struct', 'sh-n16', 'sh-n32', 'sh-note', 'sh-kind', 'sh-pitch', 'sh-deadline'];
 function sheetModel() {
     const src = $('sh-src').value, items = [];
     let curveInfo = null, single = null;
@@ -965,6 +967,10 @@ function buildSheet() {
     $('sh-src-info').innerHTML = M.items.length
         ? `${t('sh.info', M.items.length, nf(M.area))}${M.hanging.length ? ' · ' + t('sh.info.hang', M.hanging.length) : ''}${M.ground.length ? ' · ' + t('sh.info.ground', M.ground.length) : ''} · <button class="link-btn" onclick="go('${M.src}')">${t('sh.info.edit')}</button>`
         : t('sh.info.none');
+    const kind = $('sh-kind').value;
+    $('sh-video-opts').classList.toggle('hidden', kind !== 'video');
+    $('sh-tech-opts').classList.toggle('hidden', kind === 'video');
+    if (kind === 'video') return buildVideoSheet(M);
     const cb = on => `<span class="cb">${on ? '✕' : ''}</span>`;
     const ref = [[d('client'), v('sh-cliente')], [d('event'), v('sh-evento')], [d('stand'), v('sh-stand')], [d('date'), $('sh-data').value ? new Date($('sh-data').value).toLocaleDateString(LOCALES[DLANG]) : '']].filter(r => r[1]);
     const refHtml = ref.length ? `<div class="ref">${ref.map(r => `<b>${r[0]}:</b> ${r[1]}`).join(' &nbsp;·&nbsp; ')}</div>` : '';
@@ -1081,8 +1087,107 @@ function buildSheet() {
     const s = {}; SH_IDS.forEach(id => s[id] = $(id).value); s.photos = photos; s.curve = showCurve; store.set('lpt-sheet', s);
 }
 
-SH_IDS.concat(['sh-photos', 'sh-curve']).forEach(id => $(id).addEventListener(['sh-struct', 'sh-photos', 'sh-curve'].includes(id) ? 'change' : 'input', buildSheet));
+SH_IDS.filter(id => id !== 'sh-kind').concat(['sh-photos', 'sh-curve']).forEach(id => $(id).addEventListener(['sh-struct', 'sh-photos', 'sh-curve', 'sh-pitch'].includes(id) ? 'change' : 'input', buildSheet));
 setupSeg('seg-src', 'sh-src', buildSheet);
+setupSeg('seg-kind', 'sh-kind', buildSheet);
+
+// =====================================================================
+//  PIXEL MAP PER CONTENUTI VIDEO
+//  Pixel per modulo = (pixel per 50 cm del pitch scelto) × larghezza modulo / 50
+// =====================================================================
+const PITCHES = [['26', '2.6'], ['28', '2.8'], ['29', '2.9'], ['18', '1.8'], ['6', '6 outdoor']];
+function fillPitch() {
+    const sel = $('sh-pitch'), cur = sel.value || '26';
+    sel.innerHTML = PITCHES.map(([k, l]) => `<option value="${k}">P ${l} · ${S['px' + k]} px / 50 cm</option>`).join('');
+    sel.value = cur;
+}
+function pixelFaces() {
+    const px50 = S['px' + ($('sh-pitch').value || '26')] || 192;
+    const pxOf = cm => Math.max(1, Math.round(px50 * cm / 50));
+    const out = [];
+    if ($('sh-src').value === 'multi') {
+        const md = moduleSpec();
+        faces.forEach(f => { const c = faceCalc(f); out.push({ name: f.name, cols: c.cols, rows: c.rows, pw: pxOf(md.w), ph: pxOf(md.h), hor: f.orient === 'orizzontale', curved: Math.abs(f.curve || 0) > 0.1 }); });
+    } else if (last) {
+        const { P, G, theta } = last;
+        out.push({ name: 'Ledwall', cols: P.n, rows: P.m, pw: pxOf(P.w), ph: pxOf(P.h), circle: G.isCircle, curved: theta > 1e-6 && !G.isCircle });
+    }
+    out.forEach(f => { f.W = f.cols * f.pw; f.H = f.rows * f.ph; });
+    return { faces: out, W: out.reduce((a, f) => a + f.W, 0), H: Math.max(0, ...out.map(f => f.H)) };
+}
+function drawPixelMap(PM) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, PM.W); c.height = Math.max(1, PM.H);
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    let x0 = 0;
+    PM.faces.forEach((f, i) => {
+        const hue = (200 + i * 67) % 360;
+        for (let r = 0; r < f.rows; r++) for (let col = 0; col < f.cols; col++) {
+            const x = x0 + col * f.pw, y = r * f.ph;
+            g.fillStyle = `hsl(${hue},55%,${(r + col) % 2 ? 22 : 32}%)`; g.fillRect(x, y, f.pw, f.ph);
+            g.strokeStyle = `hsl(${hue},70%,60%)`; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, f.pw - 1, f.ph - 1);
+            const fs = Math.floor(Math.min(f.pw, f.ph) / 5);
+            if (fs >= 9) { g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `${fs}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${col + 1}.${r + 1}`, x + f.pw / 2, y + f.ph / 2); }
+        }
+        // centro, diagonali leggere e contorno della faccia
+        g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, Math.round(f.H / 300));
+        g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + f.W, f.H); g.moveTo(x0 + f.W, 0); g.lineTo(x0, f.H);
+        g.moveTo(x0 + f.W / 2, 0); g.lineTo(x0 + f.W / 2, f.H); g.moveTo(x0, f.H / 2); g.lineTo(x0 + f.W, f.H / 2); g.stroke();
+        g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x0 + 1, 1, f.W - 2, f.H - 2);
+        const label = `${PM.faces.length > 1 ? f.name + ' · ' : ''}${f.W} × ${f.H} px`;
+        const fs = Math.max(10, Math.min(Math.floor(f.H / 6), Math.floor(f.W / (label.length * 0.62))));
+        g.font = `bold ${fs}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const tw = g.measureText(label).width;
+        g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(x0 + f.W / 2 - tw / 2 - fs * .4, f.H / 2 - fs * .75, tw + fs * .8, fs * 1.5);
+        g.fillStyle = '#fff'; g.fillText(label, x0 + f.W / 2, f.H / 2);
+        x0 += f.W;
+    });
+    return c;
+}
+function downloadPixelMap() {
+    const PM = pixelFaces(); if (!PM.W) return;
+    drawPixelMap(PM).toBlob(b => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b); a.download = `PixelMap_${PM.W}x${PM.H}.png`; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png');
+}
+function buildVideoSheet(M) {
+    const PM = pixelFaces(), v = id => esc($(id).value.trim());
+    $('sh-px-info').innerHTML = PM.faces.length ? PM.faces.map(f => `${esc(f.name)}: <b>${f.W} × ${f.H} px</b> (${f.cols}×${f.rows} · ${f.pw}×${f.ph} px)`).join('<br>') + (PM.faces.length > 1 ? `<br>${t('sh.pxTotal')}: <b>${PM.W} × ${PM.H} px</b>` : '') : t('sh.info.none');
+    if (!PM.faces.length) { $('sheet').innerHTML = ''; return; }
+    const ref = [[d('client'), v('sh-cliente')], [d('event'), v('sh-evento')], [d('stand'), v('sh-stand')], [d('date'), $('sh-data').value ? new Date($('sh-data').value).toLocaleDateString(LOCALES[DLANG]) : '']].filter(r => r[1]);
+    const res = PM.faces.length === 1 ? `<span class="fill">${PM.W} × ${PM.H} pixel</span>`
+        : `<table class="t" style="margin-top:2mm"><tr><th>Ledwall</th><th>${d('v.res.short')}</th></tr>${PM.faces.map(f => `<tr><td>${esc(f.name)}${f.hor ? ' ' + d('horiz') : ''}</td><td class="n"><b>${f.W} × ${f.H} px</b></td></tr>`).join('')}
+           <tr><th>${d('v.totalRow')}</th><th class="n">${PM.W} × ${PM.H} px</th></tr></table>`;
+    const extra = [];
+    if (PM.faces.some(f => f.circle)) extra.push(d('v.circle'));
+    else if (PM.faces.some(f => f.curved)) extra.push(d('v.curve'));
+    if (PM.faces.length > 1) extra.push(d('v.multi'));
+    const note = $('sh-note').value.trim();
+    if (note) extra.push(esc(note).replace(/\n/g, '<br>'));
+    const img = drawPixelMap(PM), scale = Math.min(1, 1600 / img.width);
+    let src = img.toDataURL('image/png');
+    if (scale < 1) { const s2 = document.createElement('canvas'); s2.width = Math.round(img.width * scale); s2.height = Math.max(1, Math.round(img.height * scale)); s2.getContext('2d').drawImage(img, 0, 0, s2.width, s2.height); src = s2.toDataURL('image/png'); }
+    const f0 = PM.faces[0];
+    $('sheet').innerHTML = `<div class="sp"><img class="logo-c" src="img/logo.png" alt="">
+        <h2>${d('v.title')}</h2>
+        <div class="sub" style="color:#12a8e6;text-decoration:underline;">${d('v.sub')}</div>
+        ${ref.length ? `<div class="ref">${ref.map(r => `<b>${r[0]}:</b> ${r[1]}`).join(' &nbsp;·&nbsp; ')}</div>` : ''}
+        <p>${d('v.intro1')}</p>
+        <p>${d('v.intro2')}</p>
+        <h4>${d('v.formatH')}</h4>
+        <p style="margin-bottom:1mm">${d('v.res')} ${PM.faces.length === 1 ? res : ''}</p>${PM.faces.length > 1 ? res : ''}
+        <p style="margin-top:4mm;margin-bottom:0">${d('v.deadline')} <span class="fill">${v('sh-deadline') || d('v.seeMail')}</span><br><span style="font-size:9.5pt">${d('v.wetransfer')}</span></p>
+        <h4>${d('v.infoH')}</h4>
+        <ul><li>${d('v.i1')}</li><li>${d('v.i2')}</li><li>${d('v.i3')}</li>${extra.map(e => `<li>${e}</li>`).join('')}</ul>
+        <h4>${d('v.mapH')}</h4>
+        <img src="${src}" alt="pixel map" style="display:block;width:100%;max-height:85mm;object-fit:contain;background:#000;border:1px solid #ccc">
+        <p style="font-size:9pt;color:#555;text-align:center;margin:1.5mm 0 0">${d('v.mapNote', f0.pw, f0.ph)}</p>
+        <div class="pagenum">${d('pageOf', 1, 1)}</div></div>`;
+    const st = {}; SH_IDS.forEach(id => st[id] = $(id).value); st.photos = $('sh-photos').checked; st.curve = $('sh-curve').checked; store.set('lpt-sheet', st);
+}
 
 // =====================================================================
 //  AVVIO
@@ -1096,8 +1201,10 @@ setupSeg('seg-src', 'sh-src', buildSheet);
     if (mp && mp.faces && mp.faces.length) { faces = mp.faces.map(f => newFace(f)); faces.forEach(f => f.id = faceSeq++); multiModule = mp.multiModule || 'c50x50'; }
     else faces = MULTI_PRESETS.anello();
     renameFaces(); fillMultiModules(); renderMulti(true);
+    fillPitch();
     const sh = store.get('lpt-sheet', null);
-    if (sh) { SH_IDS.forEach(id => { if (sh[id] !== undefined) $(id).value = sh[id]; }); $('sh-photos').checked = sh.photos !== false; $('sh-curve').checked = sh.curve !== false; }
+    if (sh) { SH_IDS.forEach(id => { if (sh[id] !== undefined && sh[id] !== '') $(id).value = sh[id]; }); $('sh-photos').checked = sh.photos !== false; $('sh-curve').checked = sh.curve !== false; }
+    syncSeg('seg-kind', $('sh-kind').value || 'tech');
     go(location.hash.slice(1) || 'home');
 })();
 

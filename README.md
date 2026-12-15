@@ -7,7 +7,7 @@ One web app (PWA, works offline) for ledwall calculations and customer technical
 ## What it does
 - **Flat / Curved / Circle** – rigid or flexible ledwalls, concave/convex arcs or 360° circles: chord, radius, niche depth with 10 cm safe area, hinge angle (1° steps), heights for ground-stacked, raised-base or flown walls.
 - **Multi-face & Rigging** – several ledwalls (side by side, L, U, ring, horizontal ceiling): brackets, cables, total weight, required capacity (+20%) and minimum hanging points (max 90 kg per point).
-- **Technical sheet** – the customer "Ledwall technical specifications" PDF (power, structure, recess opening, rigging page).
+- **Technical sheet** – the customer "Ledwall technical specifications" PDF (power, structure, recess opening, rigging page), or the **"Pixel map for video content production"** sheet: ideal video resolution from ledwall size and pitch, delivery deadline, and a downloadable PNG pixel map at the exact resolution (module grid numbered column.row).
 - **Settings** – weight per m², brackets, cables, safety margin, max load per point, W/m², sockets, tolerances. Saved on your device.
 
 ## Languages
